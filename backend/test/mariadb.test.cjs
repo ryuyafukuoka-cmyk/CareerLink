@@ -16,6 +16,28 @@ async function login(subject, group = 'student') {
     return { headers, id: data.user.userId };
 }
 
+test('学生は卒業年度を一度だけ登録でき、再ログイン時には初回登録が完了している', async () => {
+    const { headers, id } = await login('graduation-year-student');
+
+    const { data: registered } = await api.request('POST', '/users/me/graduation-year', {
+        headers,
+        body: { year: 2027 },
+    });
+    assert.equal(registered.graduationYear, 2027);
+
+    // 別の年度で再登録しても、最初に登録した年度が残る。
+    await api.request('POST', '/users/me/graduation-year', {
+        headers,
+        body: { year: 2028 },
+        status: 409,
+    });
+
+    const { data: nextLogin } = await api.request('POST', '/auth/login', { headers });
+    assert.equal(nextLogin.user.userId, id);
+    assert.equal(nextLogin.user.graduationYear, 2027);
+    assert.equal(nextLogin.isFirstLogin, false);
+});
+
 test('未登録の学生が初回ログイン後に本人情報を取得でき、再ログインでも同じユーザーになる', async () => {
     const headers = {
         'X-Dev-Sub': 'login-flow-student',
