@@ -250,3 +250,33 @@ test('JST date filter includes both ends of the day and finds legacy and current
         assert.equal(rows.at(-1).operatedAt, '2026-11-20T00:00:00+09:00');
     }
 });
+
+test('利用停止した学生は本人情報を取得できず、再ログインも拒否される', async () => {
+    const student = await login('inactive-student');
+    const instructor = await login('inactive-student-instructor', 'instructor');
+
+    const { data: before } = await api.request('GET', '/users/me', {
+        headers: student.headers,
+    });
+    assert.equal(before.userId, student.id);
+    assert.equal(before.status, 'active');
+
+    const { data: updated } = await api.request('PATCH', `/users/${student.id}/status`, {
+        headers: instructor.headers,
+        body: { status: 'inactive' },
+    });
+    assert.equal(updated.status, 'inactive');
+
+    const profile = await api.request('GET', '/users/me', {
+        headers: student.headers,
+        status: 403,
+    });
+    assert.equal(profile.error.code, 'FORBIDDEN');
+
+    const relogin = await api.request('POST', '/auth/login', {
+        headers: student.headers,
+        status: 403,
+    });
+    assert.equal(relogin.error.code, 'FORBIDDEN');
+    assert.equal(relogin.error.reason, 'ACCOUNT_INACTIVE');
+});
