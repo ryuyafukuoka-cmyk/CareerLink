@@ -35,7 +35,12 @@
     cursor: not-allowed;
 }
 
-.date-picker__popover {
-    top: calc(100% + var(--space-1));
-    left: 0;
+/* Floats over the page (fixed), so it never pushes content or grows a dialog body.
+   top / left are set by useAnchoredPosition. */
+.date-picker .date-picker__popover {
+    position: fixed;
+}
+
+.date-picker .date-picker__popover[data-placement='top'] {
+    transform-origin: bottom;
 }

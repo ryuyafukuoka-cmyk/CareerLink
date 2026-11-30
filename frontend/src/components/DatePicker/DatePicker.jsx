@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { CalendarDays } from 'lucide-react';
 import Calendar from '@/components/Calendar/Calendar.jsx';
 import { useFormField } from '@/components/FormField/useFormField.js';
+import { useAnchoredPosition } from '@/hooks/useAnchoredPosition.js';
 import { useClickOutside } from '@/hooks/useClickOutside.js';
 import { usePresence } from '@/hooks/usePresence.js';
 import { classNames } from '@/utils/classNames.js';
@@ -34,12 +35,15 @@ function DatePicker({
 }) {
     const field = useFormField();
     const wrapperRef = useRef(null);
+    const popoverRef = useRef(null);
     const inputRef = useRef(null);
     const composingRef = useRef(false);
     const [open, setOpen] = useState(false);
     const [focusCalendar, setFocusCalendar] = useState(false);
 
     const { mounted, state } = usePresence(open);
+
+    useAnchoredPosition(wrapperRef, popoverRef, mounted);
 
     useClickOutside(wrapperRef, () => setOpen(false), open);
 
@@ -130,6 +134,7 @@ function DatePicker({
 
             {mounted && (
                 <div
+                    ref={popoverRef}
                     className="popover date-picker__popover"
                     data-state={state}
                     role="dialog"
