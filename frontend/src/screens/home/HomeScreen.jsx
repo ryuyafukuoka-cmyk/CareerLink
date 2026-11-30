@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
     Building2,
     ClipboardList,
@@ -9,7 +9,7 @@ import {
     Settings,
     Users,
 } from 'lucide-react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ROLES } from '@shared/definitions';
 import { getVisibleMenus } from '@/auth/menus.js';
 import { useAuth } from '@/auth/useAuth.js';
@@ -17,6 +17,7 @@ import Badge, { RoleBadge } from '@/components/Badge/Badge.jsx';
 import Button from '@/components/Button/Button.jsx';
 import { toast } from '@/components/Toast/toast.js';
 import { useOverlay, useOverlayResult } from '@/hooks/useOverlay.js';
+import { useRouteNotice } from '@/hooks/useRouteNotice.js';
 import { getMessage } from '@/messages';
 import { PATHS } from '@/routes/paths.js';
 import RoundFormDialog from '../rounds/RoundFormDialog.jsx';
@@ -44,7 +45,6 @@ function getGreeting(hour) {
 function HomeScreen() {
     const navigate = useNavigate();
     const { user, role } = useAuth();
-    const { state, pathname, search } = useLocation();
     const isStudent = role === ROLES.STUDENT;
     const canWrite = isStudent || role === ROLES.ADMIN; // instructors are read-only
     // SC-02-06 opens over the home screen too; after a save the summary is read again.
@@ -56,16 +56,7 @@ function HomeScreen() {
     });
     const shortcuts = getVisibleMenus(role).filter((menu) => menu.id !== 'home');
 
-    // Result message from another page (S-201 ...): show it once as a toast, then clear it
-    // from the history entry so a refresh does not show it again.
-    const noticeId = state?.noticeId;
-    const noticeTone = state?.noticeTone;
-    useEffect(() => {
-        if (!noticeId) return;
-        const show = noticeTone === 'error' ? toast.error : toast.success;
-        show(getMessage(noticeId));
-        navigate(`${pathname}${search}`, { replace: true, state: null });
-    }, [noticeId, noticeTone, navigate, pathname, search]);
+    useRouteNotice(); // result message from another page (S-201 ...)
 
     const now = new Date();
     const today = now.toLocaleDateString('ja-JP', {

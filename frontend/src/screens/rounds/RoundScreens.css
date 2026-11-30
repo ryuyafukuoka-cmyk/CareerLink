@@ -62,17 +62,6 @@
     gap: var(--space-4);
 }
 
-.round-screen--form {
-    max-width: var(--form-max-width);
-}
-
-.round-screen__card {
-    padding: var(--space-5);
-    background: var(--color-surface);
-    border: var(--border-width) solid var(--color-border);
-    border-radius: var(--radius-md);
-}
-
 .round-screen__hint {
     margin: var(--space-2) 0 var(--space-4);
     font-size: var(--font-size-sm);
@@ -92,14 +81,6 @@
 .round-screen__link:disabled {
     color: var(--color-disabled-text);
     cursor: not-allowed;
-}
-
-.round-screen__actions {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: var(--space-4);
-    margin-top: var(--space-5);
 }
 
 .round-screen__info {

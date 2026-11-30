@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ExternalLink as ExternalIcon, Plus, Search, X } from 'lucide-react';
-import { generatePath, useLocation, useSearchParams } from 'react-router-dom';
+import { generatePath, useSearchParams } from 'react-router-dom';
 import { getRegionName } from '@shared/definitions';
 import { listCompanies } from '@/api/companies.js';
 import AnimatedNumber from '@/components/AnimatedNumber/AnimatedNumber.jsx';
@@ -12,13 +12,14 @@ import ExternalLink from '@/components/ExternalLink/ExternalLink.jsx';
 import FormField from '@/components/FormField/FormField.jsx';
 import InputGroup from '@/components/InputGroup/InputGroup.jsx';
 import Loading from '@/components/Loading/Loading.jsx';
-import Notice from '@/components/Notice/Notice.jsx';
+import { toast } from '@/components/Toast/toast.js';
 import Pagination from '@/components/Pagination/Pagination.jsx';
 import RegionSelect from '@/components/RegionSelect/RegionSelect.jsx';
 import TextInput from '@/components/TextInput/TextInput.jsx';
 import TextLink from '@/components/TextLink/TextLink.jsx';
 import { getMessage } from '@/messages';
 import { useOverlay, useOverlayResult } from '@/hooks/useOverlay.js';
+import { useRouteNotice } from '@/hooks/useRouteNotice.js';
 import { PATHS } from '@/routes/paths.js';
 import CompanyFormDialog from './CompanyFormDialog.jsx';
 import './CompanyListScreen.css';
@@ -29,7 +30,6 @@ const isHttpUrl = (url) => /^https?:\/\//i.test(url);
 // SC-04-01 Company list. Search by name (keyword) and regions (OR inside, AND with the keyword).
 // The searched conditions and the page live in the URL, so coming back from a company keeps them.
 function CompanyListScreen() {
-    const { state } = useLocation();
     const [searchParams, setSearchParams] = useSearchParams();
 
     // Conditions that were searched (from the URL).
@@ -57,11 +57,12 @@ function CompanyListScreen() {
         };
     }, [keyword, regionsText, page, requestKey]);
 
+    useRouteNotice(); // e.g. S-103 after a company was deleted
+
     // SC-04-03 (create) opens over this list.
     const createForm = useOverlay('companyCreate');
-    const [created, setCreated] = useState(false);
     useOverlayResult('companyCreate', () => {
-        setCreated(true);
+        toast.success(getMessage('S-101'));
         setReloadCount((n) => n + 1);
     });
 
@@ -69,7 +70,6 @@ function CompanyListScreen() {
         const params = {};
         if (nextKeyword.trim()) params.keyword = nextKeyword.trim();
         if (nextRegions.length > 0) params.prefectures = nextRegions.join(',');
-        setCreated(false);
         setSearchParams(params); // page is dropped, so it goes back to 1
     }
 
@@ -115,10 +115,6 @@ function CompanyListScreen() {
                     企業を登録する
                 </Button>
             </div>
-
-            {(created || state?.noticeId) && (
-                <Notice message={getMessage(created ? 'S-101' : state.noticeId)} />
-            )}
 
             <form className="company-list__search" onSubmit={handleSubmit}>
                 <FormField label="企業名" hint="正式名称・カタカナの一部で検索できます。">

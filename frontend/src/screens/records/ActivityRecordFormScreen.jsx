@@ -39,6 +39,7 @@ import { useSubmitLock } from '@/hooks/useSubmitLock.js';
 import { getErrorMessage, getMessage } from '@/messages/index.js';
 import { PATHS } from '@/routes/paths.js';
 import CompanyFormDialog from '@/screens/companies/CompanyFormDialog.jsx';
+import RoundFormDialog from '@/screens/rounds/RoundFormDialog.jsx';
 import { numberRounds, studentOptions } from '@/screens/rounds/roundHelpers.js';
 import {
     ACTIVITY_RECORD_BODY_TOO_LARGE_MESSAGE,
@@ -87,9 +88,8 @@ const cardTitle = (text, done) => (
 // The form, for a new record (/records/new) or for editing one (/records/:recordId/edit).
 // Companies (and students, for admins creating a record) are already loaded; `record` is set in edit mode.
 //
-// Create mode: a new company is registered in a dialog over this form and then selected.
-// Moving to the round form and back keeps the input: the form values go in location.state.form
-// (as `returnState`), and that screen returns `newRoundId`, which is selected here.
+// Create mode: a new company or round is registered in a dialog over this form and then selected,
+// so the form stays mounted and keeps its input.
 // The round screen of a round (SC-02-05) opens this screen with
 // { applicationRoundId, companyId, studentUserId }.
 // Edit mode: student, company and round are fixed. A draft has [下書き保存] (R-05) and [記入完了] (R-06);
@@ -114,26 +114,18 @@ function RecordForm({ companies, students, record }) {
                 sections: fromSectionsPayload(record.sections),
             };
         }
-        const saved = incoming.form ?? {};
         return {
-            studentUserId: isAdmin
-                ? (saved.studentUserId ?? incoming.studentUserId ?? '')
-                : user.userId,
-            companyId: saved.companyId ?? incoming.companyId ?? '',
-            applicationRoundId:
-                incoming.newRoundId ??
-                saved.applicationRoundId ??
-                incoming.applicationRoundId ??
-                '',
-            conductedOn: saved.conductedOn ?? '',
-            activityTypes: saved.activityTypes ?? [],
-            // Section inputs by type. Kept with the form when moving to the round form and back.
-            sections: { ...emptySections(), ...saved.sections },
+            studentUserId: isAdmin ? (incoming.studentUserId ?? '') : user.userId,
+            companyId: incoming.companyId ?? '',
+            applicationRoundId: incoming.applicationRoundId ?? '',
+            conductedOn: '',
+            activityTypes: [],
+            sections: emptySections(), // section inputs by type
         };
     });
     const [values, setValues] = useState(initialValues);
     // What counts as "typed input" for the unsaved-changes warning. A new form is compared with an
-    // empty one (so input restored from the round form still counts); an edit with the loaded record.
+    // empty one; an edit with the loaded record.
     const dirtyKey = (v) =>
         JSON.stringify({
             conductedOn: v.conductedOn,
@@ -221,18 +213,26 @@ function RecordForm({ companies, students, record }) {
     });
     const companyList = [...companies, ...addedCompanies];
 
-    // Go to the round form and come back to this screen with the input kept.
-    function openOther(path, extra) {
-        navigate(path, {
-            state: {
-                returnTo: location.pathname,
-                returnState: { form: { ...values, applicationRoundId: selectedRoundId } },
-                companyId: values.companyId || undefined,
-                studentUserId: values.studentUserId || undefined,
-                ...extra,
-            },
-        });
-    }
+    // SC-02-06 also opens over this form; the new round is then selected.
+    const roundForm = useOverlay('roundCreate');
+    useOverlayResult('roundCreate', (saved) => {
+        setValues((current) => ({
+            ...current,
+            studentUserId: saved.studentUserId,
+            companyId: saved.companyId,
+            applicationRoundId: saved.applicationRoundId,
+        }));
+        setReloadCount((n) => n + 1);
+
+        // The company may have been registered inside the round dialog: add it to the choices.
+        if (companyList.some((c) => c.companyId === saved.companyId)) return;
+        listCompanyOptions()
+            .then((options) => {
+                const added = options.find((c) => c.companyId === saved.companyId);
+                if (added) setAddedCompanies((list) => [...list, added]);
+            })
+            .catch((error) => setFormError(getErrorMessage(error)));
+    });
 
     // Unsaved typing: the date, type tags or section inputs changed.
     // (Picking the student / company / round alone is not counted.)
@@ -425,7 +425,7 @@ function RecordForm({ companies, students, record }) {
 
     const cancelPath = isEdit
         ? generatePath(PATHS.recordDetail, { recordId: record.recordId })
-        : (incoming.returnTo ?? PATHS.records);
+        : PATHS.records;
     const leave = () => navigate(cancelPath);
 
     return (
@@ -549,11 +549,16 @@ function RecordForm({ companies, students, record }) {
                                     type="button"
                                     className="record-form__link"
                                     disabled={!roundsKey}
-                                    onClick={() => openOther(PATHS.roundNew)}
+                                    onClick={() =>
+                                        roundForm.open({
+                                            companyId: values.companyId,
+                                            studentUserId: values.studentUserId,
+                                        })
+                                    }
                                 >
                                     応募回を登録
                                 </button>
-                                してください。登録後、この画面に戻ります。
+                                してください。
                                 {selectedRound &&
                                     `（選考段階：${STAGE_LABELS[selectedRound.stage]}）`}
                             </p>
@@ -693,6 +698,7 @@ function RecordForm({ companies, students, record }) {
                 />
             </form>
             <CompanyFormDialog overlay={companyForm} />
+            <RoundFormDialog overlay={roundForm} />
         </>
     );
 }

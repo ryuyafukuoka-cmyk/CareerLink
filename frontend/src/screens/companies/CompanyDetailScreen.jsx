@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Pencil, Trash2 } from 'lucide-react';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { ROLES, getRegionName } from '@shared/definitions';
 import { getCompany } from '@/api/companies.js';
 import { useAuth } from '@/auth/useAuth.js';
@@ -10,9 +10,10 @@ import Button from '@/components/Button/Button.jsx';
 import ExternalLink from '@/components/ExternalLink/ExternalLink.jsx';
 import ErrorMessage from '@/components/ErrorMessage/ErrorMessage.jsx';
 import Loading from '@/components/Loading/Loading.jsx';
-import Notice from '@/components/Notice/Notice.jsx';
+import { toast } from '@/components/Toast/toast.js';
 import TextLink from '@/components/TextLink/TextLink.jsx';
 import { getMessage } from '@/messages';
+import { useRouteNotice } from '@/hooks/useRouteNotice.js';
 import { useOverlay, useOverlayResult } from '@/hooks/useOverlay.js';
 import { PATHS } from '@/routes/paths.js';
 import CompanyDeleteDialog from './CompanyDeleteDialog.jsx';
@@ -27,7 +28,6 @@ const isHttpUrl = (url) => /^https?:\/\//i.test(url);
 function CompanyDetailScreen() {
     const { companyId } = useParams();
     const { role } = useAuth();
-    const { state } = useLocation();
     const navigate = useNavigate();
     const [deleteOpen, setDeleteOpen] = useState(false);
 
@@ -40,9 +40,8 @@ function CompanyDetailScreen() {
 
     // SC-04-03 (edit) opens over this page.
     const editForm = useOverlay('companyEdit');
-    const [updatedId, setUpdatedId] = useState(null);
-    useOverlayResult('companyEdit', (saved) => {
-        setUpdatedId(saved.companyId);
+    useOverlayResult('companyEdit', () => {
+        toast.success(getMessage('S-102'));
         setReloadCount((n) => n + 1);
     });
 
@@ -57,6 +56,7 @@ function CompanyDetailScreen() {
     }, [companyId, requestKey]);
 
     usePageTitle(result.company?.nameOfficial);
+    useRouteNotice();
 
     if (loading) return <Loading centered />;
 
@@ -75,12 +75,6 @@ function CompanyDetailScreen() {
 
     return (
         <main className="company-detail">
-            {updatedId === company.companyId ? (
-                <Notice message={getMessage('S-102')} />
-            ) : (
-                state?.noticeId && <Notice message={getMessage(state.noticeId)} />
-            )}
-
             {/* Current information of the company (the records below keep their own time). */}
             <header className="company-detail__profile">
                 <div className="company-detail__header">

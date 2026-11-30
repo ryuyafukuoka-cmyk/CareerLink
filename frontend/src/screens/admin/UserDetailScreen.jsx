@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { generatePath, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { CalendarDays, ShieldCheck, UserCheck, UserX } from 'lucide-react';
 import { ROLES, USER_STATUSES } from '@shared/definitions';
 import { setUserStatus } from '@/api/users.js';
@@ -10,10 +10,13 @@ import Button from '@/components/Button/Button.jsx';
 import ConfirmDialog from '@/components/ConfirmDialog/ConfirmDialog.jsx';
 import ErrorMessage from '@/components/ErrorMessage/ErrorMessage.jsx';
 import Loading from '@/components/Loading/Loading.jsx';
-import Notice from '@/components/Notice/Notice.jsx';
+import { toast } from '@/components/Toast/toast.js';
 import TextLink from '@/components/TextLink/TextLink.jsx';
+import { useOverlay, useOverlayResult } from '@/hooks/useOverlay.js';
 import { getMessage } from '@/messages';
 import { PATHS } from '@/routes/paths.js';
+import GraduationYearDialog from './GraduationYearDialog.jsx';
+import RoleDialog from './RoleDialog.jsx';
 import { useTargetUser } from './useTargetUser.js';
 import './AdminScreens.css';
 
@@ -23,15 +26,24 @@ import './AdminScreens.css';
 function UserDetailScreen() {
     const { userId } = useParams();
     const { user: me, role } = useAuth();
-    const { state } = useLocation();
-    const navigate = useNavigate();
     const { user, error, loading, reload, setUser } = useTargetUser(userId);
 
     // Status dialog: null (closed) or { saving, error }.
     const [dialog, setDialog] = useState(null);
-    const [savedNotice, setSavedNotice] = useState(false);
 
     usePageTitle(user?.displayName);
+
+    // SC-06-05 / 06 open over this page; the saved user replaces the shown one.
+    const yearForm = useOverlay('graduationYear');
+    const roleForm = useOverlay('userRole');
+    useOverlayResult('graduationYear', (saved) => {
+        setUser(saved);
+        toast.success(getMessage('S-201'));
+    });
+    useOverlayResult('userRole', (saved) => {
+        setUser(saved);
+        toast.success(getMessage('S-202'));
+    });
 
     if (loading) return <Loading centered />;
     if (error) {
@@ -56,18 +68,14 @@ function UserDetailScreen() {
         try {
             setUser(await setUserStatus(user.userId, nextStatus));
             setDialog(null);
-            setSavedNotice(true);
+            toast.success(getMessage('S-203'));
         } catch (caught) {
             setDialog({ saving: false, error: caught });
         }
     }
 
-    const noticeId = savedNotice ? 'S-203' : state?.noticeId;
-
     return (
         <main className="admin-screen">
-            {noticeId && <Notice message={getMessage(noticeId)} />}
-
             <header className="admin-screen__hero">
                 <span className="admin-screen__avatar admin-screen__avatar--lg" aria-hidden="true">
                     {user.displayName.slice(0, 1)}
@@ -93,12 +101,7 @@ function UserDetailScreen() {
                 <h2 className="admin-screen__section-title">管理操作</h2>
                 <div className="admin-screen__actions">
                     {isStudent && (
-                        <Button
-                            variant="secondary"
-                            onClick={() =>
-                                navigate(generatePath(PATHS.adminUserGraduationYear, { userId }))
-                            }
-                        >
+                        <Button variant="secondary" onClick={() => yearForm.open()}>
                             <CalendarDays size={16} aria-hidden="true" />
                             卒業年度を変更
                         </Button>
@@ -117,10 +120,7 @@ function UserDetailScreen() {
                         </Button>
                     )}
                     {canChangeRole && (
-                        <Button
-                            variant="secondary"
-                            onClick={() => navigate(generatePath(PATHS.adminUserRole, { userId }))}
-                        >
+                        <Button variant="secondary" onClick={() => roleForm.open()}>
                             <ShieldCheck size={16} aria-hidden="true" />
                             ロールを変更
                         </Button>
@@ -144,6 +144,9 @@ function UserDetailScreen() {
             >
                 {dialog?.error && <ErrorMessage error={dialog.error} />}
             </ConfirmDialog>
+
+            {isStudent && <GraduationYearDialog overlay={yearForm} user={user} />}
+            {canChangeRole && <RoleDialog overlay={roleForm} user={user} />}
         </main>
     );
 }

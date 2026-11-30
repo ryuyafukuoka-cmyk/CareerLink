@@ -16,7 +16,7 @@ import EmptyState from '@/components/EmptyState/EmptyState.jsx';
 import ErrorMessage from '@/components/ErrorMessage/ErrorMessage.jsx';
 import FormField from '@/components/FormField/FormField.jsx';
 import Loading from '@/components/Loading/Loading.jsx';
-import Notice from '@/components/Notice/Notice.jsx';
+import { toast } from '@/components/Toast/toast.js';
 import Select from '@/components/Select/Select.jsx';
 import { getMessage } from '@/messages';
 import { formatDateTime } from '@/utils/date.js';
@@ -42,7 +42,6 @@ function DraftCleanupScreen() {
 
     // Dialog: null (closed) or { info, saving, error }.
     const [dialog, setDialog] = useState(null);
-    const [deletedNotice, setDeletedNotice] = useState(false);
 
     useEffect(() => {
         let cancelled = false;
@@ -73,13 +72,11 @@ function DraftCleanupScreen() {
     const student = students.list.find((s) => s.userId === userId);
 
     function chooseStudent(event) {
-        setDeletedNotice(false);
         setSearchParams(event.target.value ? { userId: event.target.value } : {});
     }
 
     // Step 1: load the identification info for the confirmation dialog (R-08).
     async function askDelete(recordId) {
-        setDeletedNotice(false);
         try {
             setDialog({ info: await getDeleteConfirmInfo(recordId), saving: false, error: null });
         } catch (error) {
@@ -94,7 +91,7 @@ function DraftCleanupScreen() {
         try {
             await deleteActivityRecord(info.recordId);
             setDialog(null);
-            setDeletedNotice(true);
+            toast.success(getMessage('S-005'));
             setReloadCount((n) => n + 1);
         } catch (error) {
             setDialog({ info, saving: false, error });
@@ -128,7 +125,6 @@ function DraftCleanupScreen() {
                 </FormField>
             </div>
 
-            {deletedNotice && <Notice message={getMessage('S-005')} />}
             {userId && loading && <Loading />}
             {error && <ErrorMessage error={error} onRetry={() => setReloadCount((n) => n + 1)} />}
             {drafts && drafts.length === 0 && <EmptyState message={getMessage('N-006')} />}

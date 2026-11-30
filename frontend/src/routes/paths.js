@@ -13,7 +13,6 @@ export const PATHS = Object.freeze({
     recordDetail: '/records/:recordId',
     recordEdit: '/records/:recordId/edit',
     rounds: '/rounds',
-    roundNew: '/rounds/new',
     roundDetail: '/rounds/:roundId',
     // SC-03
     search: '/search',
@@ -25,8 +24,6 @@ export const PATHS = Object.freeze({
     // SC-06
     adminUsers: '/admin/users',
     adminUserDetail: '/admin/users/:userId',
-    adminUserGraduationYear: '/admin/users/:userId/graduation-year',
-    adminUserRole: '/admin/users/:userId/role',
     adminOperations: '/admin/operations',
     adminLogs: '/admin/logs',
     adminDraftCleanup: '/admin/draft-cleanup',

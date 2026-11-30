@@ -15,7 +15,6 @@ const NODES = {
     [PATHS.recordEdit]: { label: '編集', parent: PATHS.recordDetail },
 
     [PATHS.rounds]: { label: '応募企業・選考進捗', parent: PATHS.home },
-    [PATHS.roundNew]: { label: '応募回登録', parent: PATHS.rounds },
     [PATHS.roundDetail]: { label: '応募回の活動記録', parent: PATHS.rounds },
 
     [PATHS.search]: { label: '過去情報検索', parent: PATHS.home },
@@ -27,8 +26,6 @@ const NODES = {
 
     [PATHS.adminUsers]: { label: 'ユーザ管理', parent: 'group:admin' },
     [PATHS.adminUserDetail]: { label: 'ユーザ詳細', parent: PATHS.adminUsers },
-    [PATHS.adminUserGraduationYear]: { label: '卒業年度の変更', parent: PATHS.adminUserDetail },
-    [PATHS.adminUserRole]: { label: 'ロール変更', parent: PATHS.adminUserDetail },
     [PATHS.adminOperations]: { label: '運用・データ管理', parent: 'group:admin' },
     [PATHS.adminLogs]: { label: '操作履歴', parent: 'group:admin' },
     [PATHS.adminDraftCleanup]: { label: '下書き整理', parent: PATHS.adminOperations },

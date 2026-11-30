@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
-import { generatePath, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { generatePath, useNavigate, useSearchParams } from 'react-router-dom';
 import { ACTIVITY_TYPE_LABELS, RECORD_STATUSES, ROLES } from '@shared/definitions';
 import { listDrafts, listMyActivityRecords } from '@/api/records.js';
 import { listUsers } from '@/api/users.js';
@@ -15,7 +15,7 @@ import Select from '@/components/Select/Select.jsx';
 import StatusMark from '@/components/StatusMark/StatusMark.jsx';
 import Tabs from '@/components/Tabs/Tabs.jsx';
 import TextLink from '@/components/TextLink/TextLink.jsx';
-import { toast } from '@/components/Toast/toast.js';
+import { useRouteNotice } from '@/hooks/useRouteNotice.js';
 import { getMessage } from '@/messages';
 import { PATHS } from '@/routes/paths.js';
 import { formatDateTime } from '@/utils/date.js';
@@ -100,7 +100,6 @@ function TabLabel({ text, count }) {
 // Admins also see drafts of all students, or of one chosen student (kept in the URL).
 function RecordListScreen() {
     const navigate = useNavigate();
-    const { state, pathname, search } = useLocation();
     const { role } = useAuth();
     const [searchParams, setSearchParams] = useSearchParams();
     const isAdmin = role === ROLES.ADMIN;
@@ -133,16 +132,7 @@ function RecordListScreen() {
         };
     }, [isAdmin, studentUserId, requestKey]);
 
-    // Result message from the form (S-002 / S-003 ...): show it once as a toast, then clear it
-    // from the history entry so a refresh does not show it again.
-    const noticeId = state?.noticeId;
-    const noticeTone = state?.noticeTone;
-    useEffect(() => {
-        if (!noticeId) return;
-        const show = noticeTone === 'error' ? toast.error : toast.success;
-        show(getMessage(noticeId));
-        navigate(`${pathname}${search}`, { replace: true, state: null });
-    }, [noticeId, noticeTone, navigate, pathname, search]);
+    useRouteNotice(); // result message from another page (S-201 ...)
 
     if (result.key !== requestKey) return <Loading centered />;
 

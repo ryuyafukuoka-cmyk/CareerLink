@@ -5,9 +5,7 @@ import DraftCleanupScreen from '@/screens/admin/DraftCleanupScreen.jsx';
 import OperationLogScreen from '@/screens/admin/OperationLogScreen.jsx';
 import OperationsScreen from '@/screens/admin/OperationsScreen.jsx';
 import UserDetailScreen from '@/screens/admin/UserDetailScreen.jsx';
-import UserGraduationYearScreen from '@/screens/admin/UserGraduationYearScreen.jsx';
 import UserListScreen from '@/screens/admin/UserListScreen.jsx';
-import UserRoleScreen from '@/screens/admin/UserRoleScreen.jsx';
 import LoginErrorScreen from '@/screens/auth/LoginErrorScreen.jsx';
 import LoginScreen from '@/screens/auth/LoginScreen.jsx';
 import CompanyDetailScreen from '@/screens/companies/CompanyDetailScreen.jsx';
@@ -18,7 +16,6 @@ import RecordListScreen from '@/screens/records/RecordListScreen.jsx';
 import HomeScreen from '@/screens/home/HomeScreen.jsx';
 import ApplicationRoundDetailScreen from '@/screens/rounds/ApplicationRoundDetailScreen.jsx';
 import ApplicationRoundListScreen from '@/screens/rounds/ApplicationRoundListScreen.jsx';
-import RoundCreateScreen from '@/screens/rounds/RoundCreateScreen.jsx';
 import RecordSearchConditionScreen from '@/screens/search/RecordSearchConditionScreen.jsx';
 import RecordSearchResultScreen from '@/screens/search/RecordSearchResultScreen.jsx';
 import FirstRegistrationScreen from '@/screens/users/FirstRegistrationScreen.jsx';
@@ -40,12 +37,9 @@ export const SCREEN_ELEMENTS = {
     [PATHS.searchRecordDetail]: <RecordDetailScreen />,
     [PATHS.adminUsers]: <UserListScreen />,
     [PATHS.adminUserDetail]: <UserDetailScreen />,
-    [PATHS.adminUserGraduationYear]: <UserGraduationYearScreen />,
-    [PATHS.adminUserRole]: <UserRoleScreen />,
     [PATHS.adminOperations]: <OperationsScreen />,
     [PATHS.adminLogs]: <OperationLogScreen />,
     [PATHS.adminDraftCleanup]: <DraftCleanupScreen />,
     [PATHS.rounds]: <ApplicationRoundListScreen />,
-    [PATHS.roundNew]: <RoundCreateScreen />,
     [PATHS.roundDetail]: <ApplicationRoundDetailScreen />,
 };

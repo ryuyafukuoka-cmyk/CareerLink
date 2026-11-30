@@ -6,13 +6,15 @@ import { AuthContext } from './AuthContext.js';
 import {
     USE_MOCK_AUTH,
     clearStoredMockUserKey,
+    getMockAuthHeaders,
     getStoredMockUserKey,
     setStoredMockUserKey,
 } from './mockAuth.js';
 
 // Holds the current user for the whole app.
 //
-// Now: mock login only (VITE_USE_MOCK_AUTH=true). The mock user key is sent as X-Mock-User.
+// Now: mock login only (VITE_USE_MOCK_AUTH=true). The headers for the chosen user come from
+// getMockAuthHeaders (mock server, or the real local backend).
 // Week 6 (12/14): real Cognito login (startLogin / handleAuthCallback / loadLoginUser / logout)
 // replaces the mock branches. The context value stays the same.
 export function AuthProvider({ children }) {
@@ -33,7 +35,7 @@ export function AuthProvider({ children }) {
     useEffect(() => {
         configureApiClient({
             getAuthHeaders: () =>
-                USE_MOCK_AUTH && mockKeyRef.current ? { 'X-Mock-User': mockKeyRef.current } : {},
+                USE_MOCK_AUTH && mockKeyRef.current ? getMockAuthHeaders(mockKeyRef.current) : {},
             onUnauthorized: clearState,
         });
     }, [clearState]);

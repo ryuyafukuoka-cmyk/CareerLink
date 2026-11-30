@@ -18,8 +18,7 @@ import { isRealDate } from '@/utils/date.js';
 import { fieldMessage, studentOptions } from './roundHelpers.js';
 import './RoundScreens.css';
 
-// SC-02-06 The round create form body. Used in RoundFormDialog (and, until the record form
-// becomes a drawer, in the /rounds/new page that the record form still opens).
+// SC-02-06 The round create form body, used in RoundFormDialog.
 // companies (and students, for admins) are already loaded.
 // defaults: { studentUserId?, companyId? } to preselect.
 // onSaved(round): the round was saved. onStatusChange({ dirty, saving, blocked }): for the dialog frame.
@@ -45,10 +44,11 @@ function RoundForm({ id, companies, students, defaults = null, onSaved, onStatus
         onStatusChange({ dirty, saving: submitting, blocked });
     }, [dirty, submitting, blocked, onStatusChange]);
 
-    // SC-04-03 opens over this form; the new company is then selected.
-    const companyForm = useOverlay('companyCreate');
+    // SC-04-03 opens over this form; the new company is then selected. It has its own overlay
+    // name because the record form underneath has a company dialog too.
+    const companyForm = useOverlay('roundCompanyCreate');
     const [addedCompanies, setAddedCompanies] = useState([]);
-    useOverlayResult('companyCreate', (saved) => {
+    useOverlayResult('roundCompanyCreate', (saved) => {
         setAddedCompanies((list) => [...list, saved]);
         set('companyId', saved.companyId);
     });

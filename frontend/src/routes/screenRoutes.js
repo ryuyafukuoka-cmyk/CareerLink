@@ -45,8 +45,7 @@ export const SCREENS = [
     { screenId: 'SC-02-03', name: '活動記録編集', path: PATHS.recordEdit, access: 'any' },
     { screenId: 'SC-02-04', name: '応募企業・選考進捗', path: PATHS.rounds, access: 'any' },
     { screenId: 'SC-02-05', name: '応募回別活動記録一覧', path: PATHS.roundDetail, access: 'any' },
-    // SC-02-06 is a dialog now (RoundFormDialog). This route stays only for the record form until step 4.
-    { screenId: 'SC-02-06', name: '応募回登録', path: PATHS.roundNew, access: WRITERS },
+    // SC-02-06 (round create) is a dialog (RoundFormDialog) with no route.
     // SC-02-07 (progress edit) is a dialog (RoundEditDialog) with no route.
 
     { screenId: 'SC-03-01', name: '過去情報検索条件', path: PATHS.search, access: 'any' },
@@ -65,13 +64,7 @@ export const SCREENS = [
     { screenId: 'SC-06-02', name: 'ユーザ詳細・管理', path: PATHS.adminUserDetail, access: STAFF },
     { screenId: 'SC-06-03', name: '運用・データ管理', path: PATHS.adminOperations, access: STAFF },
     { screenId: 'SC-06-04', name: '操作履歴', path: PATHS.adminLogs, access: STAFF },
-    {
-        screenId: 'SC-06-05',
-        name: '卒業年度変更',
-        path: PATHS.adminUserGraduationYear,
-        access: STAFF,
-    },
-    { screenId: 'SC-06-06', name: 'ロール変更', path: PATHS.adminUserRole, access: [ADMIN] },
+    // SC-06-05 (graduation year) and SC-06-06 (role) are dialogs over the user detail, with no route.
     {
         screenId: 'SC-06-07',
         name: '卒業・退校後下書き削除',

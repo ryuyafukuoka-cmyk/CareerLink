@@ -11,10 +11,10 @@ import ConfirmDialog from '@/components/ConfirmDialog/ConfirmDialog.jsx';
 import EmptyState from '@/components/EmptyState/EmptyState.jsx';
 import ErrorMessage from '@/components/ErrorMessage/ErrorMessage.jsx';
 import Loading from '@/components/Loading/Loading.jsx';
-import Notice from '@/components/Notice/Notice.jsx';
 import StatusMark from '@/components/StatusMark/StatusMark.jsx';
 import TextLink from '@/components/TextLink/TextLink.jsx';
 import { getMessage } from '@/messages';
+import { useRouteNotice } from '@/hooks/useRouteNotice.js';
 import { PATHS } from '@/routes/paths.js';
 import { formatDateTime } from '@/utils/date.js';
 import { displayDate } from '../rounds/roundHelpers.js';
@@ -58,6 +58,7 @@ function RecordDetailScreen() {
     const backLabel = fromSearch ? '検索結果' : '活動記録一覧';
 
     usePageTitle(result.data?.company.nameOfficial);
+    useRouteNotice();
 
     if (result.key !== requestKey) return <Loading centered />;
 
@@ -111,8 +112,6 @@ function RecordDetailScreen() {
 
     return (
         <main className="round-screen">
-            {state?.noticeId && <Notice message={getMessage(state.noticeId)} />}
-
             <header className="record-hero">
                 <div className="record-hero__top">
                     <div className="record-hero__title">
