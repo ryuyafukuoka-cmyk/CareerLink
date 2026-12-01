@@ -11,8 +11,11 @@ import Loading from '@/components/Loading/Loading.jsx';
 import Pagination from '@/components/Pagination/Pagination.jsx';
 import TextLink from '@/components/TextLink/TextLink.jsx';
 import { getMessage } from '@/messages';
+import { useOverlay } from '@/hooks/useOverlay.js';
 import { PATHS } from '@/routes/paths.js';
 import { displayDate } from '../rounds/roundHelpers.js';
+import QuickViewButton from '../records/QuickViewButton.jsx';
+import RecordQuickView from '../records/RecordQuickView.jsx';
 import './RecordSearch.css';
 
 const splitList = (text) => (text ? text.split(',').filter(Boolean) : []);
@@ -46,6 +49,7 @@ function buildChips(params) {
 // going to a record and coming back keeps both. Only summaries are shown: no names, no excerpts.
 function RecordSearchResultScreen() {
     const { pathname, search } = useLocation();
+    const quickView = useOverlay('recordQuickView');
     const [searchParams, setSearchParams] = useSearchParams();
 
     const [reloadCount, setReloadCount] = useState(0);
@@ -171,6 +175,15 @@ function RecordSearchResultScreen() {
                                 <span className="record-search__meta">
                                     {item.graduationYear}年度
                                 </span>
+                                <QuickViewButton
+                                    label={`${item.companyName}の記録をクイックビューで開く`}
+                                    onClick={() =>
+                                        quickView.open({
+                                            recordId: item.recordId,
+                                            backTo: `${pathname}${search}`,
+                                        })
+                                    }
+                                />
                             </li>
                         ))}
                     </ul>
@@ -182,6 +195,7 @@ function RecordSearchResultScreen() {
                     />
                 </>
             )}
+            <RecordQuickView overlay={quickView} />
         </main>
     );
 }

@@ -15,16 +15,19 @@ import Select from '@/components/Select/Select.jsx';
 import StatusMark from '@/components/StatusMark/StatusMark.jsx';
 import Tabs from '@/components/Tabs/Tabs.jsx';
 import TextLink from '@/components/TextLink/TextLink.jsx';
+import { useOverlay } from '@/hooks/useOverlay.js';
 import { useRouteNotice } from '@/hooks/useRouteNotice.js';
 import { getMessage } from '@/messages';
 import { PATHS } from '@/routes/paths.js';
 import { formatDateTime } from '@/utils/date.js';
 import { displayDate, studentOptions } from '../rounds/roundHelpers.js';
 import '../rounds/RoundScreens.css';
+import QuickViewButton from './QuickViewButton.jsx';
+import RecordQuickView from './RecordQuickView.jsx';
 import './RecordScreens.css';
 
 // One table of record summaries. showUpdatedAt is for drafts (sorted by last update).
-function RecordTable({ records, showUpdatedAt = false, canWrite }) {
+function RecordTable({ records, showUpdatedAt = false, canWrite, onQuickView }) {
     return (
         <div className="round-screen__table-wrap record-screen__table-wrap">
             <table className="round-screen__table">
@@ -64,6 +67,10 @@ function RecordTable({ records, showUpdatedAt = false, canWrite }) {
                                 </td>
                                 <td>
                                     <span className="round-screen__links">
+                                        <QuickViewButton
+                                            label={`${record.companyName}の記録をクイックビューで開く`}
+                                            onClick={() => onQuickView(record.recordId)}
+                                        />
                                         <TextLink to={generatePath(PATHS.recordDetail, params)}>
                                             詳細
                                         </TextLink>
@@ -101,6 +108,8 @@ function TabLabel({ text, count }) {
 function RecordListScreen() {
     const navigate = useNavigate();
     const { role } = useAuth();
+    const quickView = useOverlay('recordQuickView');
+    const openQuickView = (recordId) => quickView.open({ recordId });
     const [searchParams, setSearchParams] = useSearchParams();
     const isAdmin = role === ROLES.ADMIN;
     const canWrite = role === ROLES.STUDENT || isAdmin; // instructors are read-only
@@ -162,7 +171,12 @@ function RecordListScreen() {
                 drafts.length === 0 ? (
                     <EmptyState message={getMessage('N-006')} />
                 ) : (
-                    <RecordTable records={drafts} showUpdatedAt canWrite={canWrite} />
+                    <RecordTable
+                        records={drafts}
+                        showUpdatedAt
+                        canWrite={canWrite}
+                        onQuickView={openQuickView}
+                    />
                 ),
         },
         {
@@ -178,7 +192,11 @@ function RecordListScreen() {
                         )}
                     </EmptyState>
                 ) : (
-                    <RecordTable records={published} canWrite={canWrite} />
+                    <RecordTable
+                        records={published}
+                        canWrite={canWrite}
+                        onQuickView={openQuickView}
+                    />
                 ),
         },
     ];
@@ -202,7 +220,13 @@ function RecordListScreen() {
                     {data.studentDrafts.length === 0 ? (
                         <EmptyState message={getMessage('N-006')} />
                     ) : (
-                        <RecordTable records={data.studentDrafts} showUpdatedAt canWrite />
+                        <RecordTable
+                            records={data.studentDrafts}
+                            showUpdatedAt
+                            canWrite
+                            onQuickView={openQuickView}
+                            onQuickView={openQuickView}
+                        />
                     )}
                 </div>
             ),
@@ -245,6 +269,7 @@ function RecordListScreen() {
                 value={activeTab}
                 onChange={handleTabChange}
             />
+            <RecordQuickView overlay={quickView} />
         </main>
     );
 }

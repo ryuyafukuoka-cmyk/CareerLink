@@ -178,7 +178,7 @@
 .record-search__item {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) 7rem 6rem;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) 7rem 6rem 2rem;
     gap: var(--space-4);
     align-items: center;
     padding: var(--space-4) var(--space-5);
@@ -229,6 +229,13 @@
 .record-search__meta {
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
+}
+
+/* Quick view button: above the row-wide link overlay so it can be clicked. */
+.record-search__item .quick-view-button {
+    position: relative;
+    z-index: 1;
+    justify-self: end;
 }
 
 @media (max-width: 800px) {

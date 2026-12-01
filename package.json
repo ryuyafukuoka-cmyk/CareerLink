@@ -9,7 +9,7 @@
         "format": "prettier --write .",
         "format:check": "prettier --check .",
         "prepare": "husky",
-        "tree": "tree -L 4 -I \"node_modules\""
+        "tree": "tree -L 10 -I \"node_modules\""
     },
     "lint-staged": {
         "*.{js,jsx,json,css,html}": "prettier --write",

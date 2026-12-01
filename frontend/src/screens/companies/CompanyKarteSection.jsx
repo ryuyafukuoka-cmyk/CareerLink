@@ -12,8 +12,11 @@ import Select from '@/components/Select/Select.jsx';
 import Tabs from '@/components/Tabs/Tabs.jsx';
 import TextLink from '@/components/TextLink/TextLink.jsx';
 import { getMessage } from '@/messages';
+import { useOverlay } from '@/hooks/useOverlay.js';
 import { PATHS } from '@/routes/paths.js';
 import { displayDate } from '../rounds/roundHelpers.js';
+import QuickViewButton from '../records/QuickViewButton.jsx';
+import RecordQuickView from '../records/RecordQuickView.jsx';
 import './CompanyKarteSection.css';
 
 const TABS = [
@@ -25,7 +28,7 @@ const TABS = [
 const recordPath = (recordId) => generatePath(PATHS.recordDetail, { recordId });
 
 // Records grouped by graduation year (newest first). Poster names only when the API sends them.
-function RecordsView({ years }) {
+function RecordsView({ years, onQuickView }) {
     return years.map((group) => (
         <section key={group.graduationYear} className="company-karte__year">
             <h3 className="company-karte__year-title">{group.graduationYear}年度</h3>
@@ -35,6 +38,10 @@ function RecordsView({ years }) {
                         <TextLink to={recordPath(record.recordId)}>
                             {displayDate(record.conductedOn)}
                         </TextLink>
+                        <QuickViewButton
+                            label={`${displayDate(record.conductedOn)}の記録をクイックビューで開く`}
+                            onClick={() => onQuickView(record.recordId)}
+                        />
                         <span className="company-karte__types">
                             {record.activityTypes.map((type) => (
                                 <Badge key={type} size="sm">
@@ -53,19 +60,25 @@ function RecordsView({ years }) {
 }
 
 // When it happened, plus a link to the whole record.
-function ItemFooter({ item }) {
+function ItemFooter({ item, onQuickView }) {
     return (
         <p className="company-karte__footer">
             <span className="company-karte__meta">
                 {item.graduationYear}年度・{displayDate(item.conductedOn)}
             </span>
-            <TextLink to={recordPath(item.recordId)}>記録を見る</TextLink>
+            <span className="company-karte__links">
+                <QuickViewButton
+                    label={`${displayDate(item.conductedOn)}の記録をクイックビューで開く`}
+                    onClick={() => onQuickView(item.recordId)}
+                />
+                <TextLink to={recordPath(item.recordId)}>記録を見る</TextLink>
+            </span>
         </p>
     );
 }
 
 // Interview questions asked (category, question, follow-ups). Answers are never included.
-function InterviewView({ items }) {
+function InterviewView({ items, onQuickView }) {
     return (
         <ul className="company-karte__list company-karte__cards">
             {items.map((item, index) => (
@@ -83,7 +96,7 @@ function InterviewView({ items }) {
                             ))}
                         </ul>
                     )}
-                    <ItemFooter item={item} />
+                    <ItemFooter item={item} onQuickView={onQuickView} />
                 </li>
             ))}
         </ul>
@@ -91,7 +104,7 @@ function InterviewView({ items }) {
 }
 
 // Exams (name / format, content, preparation).
-function ExamView({ items }) {
+function ExamView({ items, onQuickView }) {
     return (
         <ul className="company-karte__list company-karte__cards">
             {items.map((item) => (
@@ -107,7 +120,7 @@ function ExamView({ items }) {
                             </>
                         )}
                     </dl>
-                    <ItemFooter item={item} />
+                    <ItemFooter item={item} onQuickView={onQuickView} />
                 </li>
             ))}
         </ul>
@@ -117,6 +130,8 @@ function ExamView({ items }) {
 // Karte part of SC-04-02: past completed records of one company. Three tabs (records, interview
 // info, exam info) share a graduation-year filter and an activity-type filter.
 function CompanyKarteSection({ companyId }) {
+    const quickView = useOverlay('recordQuickView');
+    const openQuickView = (recordId) => quickView.open({ recordId });
     const [tabId, setTabId] = useState('records');
     const [year, setYear] = useState('');
     const [activityType, setActivityType] = useState('');
@@ -169,9 +184,15 @@ function CompanyKarteSection({ companyId }) {
                 />
             )}
             {isEmpty && <EmptyState message={getMessage('N-005')} />}
-            {data && !isEmpty && tabId === 'records' && <RecordsView years={data.years} />}
-            {data && !isEmpty && tabId === 'interview' && <InterviewView items={data} />}
-            {data && !isEmpty && tabId === 'exam' && <ExamView items={data} />}
+            {data && !isEmpty && tabId === 'records' && (
+                <RecordsView years={data.years} onQuickView={openQuickView} />
+            )}
+            {data && !isEmpty && tabId === 'interview' && (
+                <InterviewView items={data} onQuickView={openQuickView} />
+            )}
+            {data && !isEmpty && tabId === 'exam' && (
+                <ExamView items={data} onQuickView={openQuickView} />
+            )}
         </div>
     );
 
@@ -205,6 +226,7 @@ function CompanyKarteSection({ companyId }) {
                 value={tabId}
                 onChange={setTabId}
             />
+            <RecordQuickView overlay={quickView} />
         </div>
     );
 }

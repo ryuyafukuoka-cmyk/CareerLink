@@ -20,6 +20,8 @@ import { useOverlay, useOverlayResult } from '@/hooks/useOverlay.js';
 import { getMessage } from '@/messages';
 import { PATHS } from '@/routes/paths.js';
 import { formatDateTime } from '@/utils/date.js';
+import QuickViewButton from '../records/QuickViewButton.jsx';
+import RecordQuickView from '../records/RecordQuickView.jsx';
 import RoundEditDialog from './RoundEditDialog.jsx';
 import { displayDate } from './roundHelpers.js';
 import './RoundScreens.css';
@@ -34,6 +36,7 @@ function ApplicationRoundDetailScreen() {
 
     // SC-02-07 opens over this page; after a save the page is read again.
     const editForm = useOverlay('roundEdit');
+    const quickView = useOverlay('recordQuickView');
     const [reloadCount, setReloadCount] = useState(0);
     useOverlayResult('roundEdit', () => {
         toast.success(getMessage('S-301'));
@@ -171,6 +174,10 @@ function ApplicationRoundDetailScreen() {
                                 >
                                     {displayDate(record.conductedOn)}の記録
                                 </TextLink>
+                                <QuickViewButton
+                                    label={`${displayDate(record.conductedOn)}の記録をクイックビューで開く`}
+                                    onClick={() => quickView.open({ recordId: record.recordId })}
+                                />
                                 <span className="round-records__types">
                                     {record.activityTypes.map((type) => (
                                         <Badge key={type} size="sm">
@@ -201,6 +208,7 @@ function ApplicationRoundDetailScreen() {
             </section>
 
             <RoundEditDialog overlay={editForm} />
+            <RecordQuickView overlay={quickView} />
         </main>
     );
 }

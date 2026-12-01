@@ -20,8 +20,10 @@ import FormField from '@/components/FormField/FormField.jsx';
 import Loading from '@/components/Loading/Loading.jsx';
 import Pagination from '@/components/Pagination/Pagination.jsx';
 import Select from '@/components/Select/Select.jsx';
+import { useOverlay } from '@/hooks/useOverlay.js';
 import { getMessage } from '@/messages';
 import { formatDateTime, isRealDate } from '@/utils/date.js';
+import OperationLogDialog from './OperationLogDialog.jsx';
 import './AdminScreens.css';
 
 const OPERATION_OPTIONS = OPERATION_TYPE_ORDER.map((value) => ({
@@ -51,6 +53,7 @@ function validate(values) {
 // The log never holds record bodies, so only who / when / what / result is shown.
 function OperationLogScreen() {
     const [searchParams, setSearchParams] = useSearchParams();
+    const detail = useOverlay('logDetail');
     const applied = {
         from: searchParams.get('from') ?? '',
         to: searchParams.get('to') ?? '',
@@ -198,11 +201,18 @@ function OperationLogScreen() {
                                     <th scope="col">操作種別</th>
                                     <th scope="col">対象</th>
                                     <th scope="col">結果</th>
+                                    <th scope="col">
+                                        <span className="visually-hidden">詳細</span>
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {data.items.map((log) => (
-                                    <tr key={log.logId}>
+                                    <tr
+                                        key={log.logId}
+                                        className="admin-screen__row"
+                                        onClick={() => detail.open({ logId: log.logId })}
+                                    >
                                         <td className="admin-screen__time">
                                             {formatDateTime(log.operatedAt)}
                                         </td>
@@ -227,6 +237,17 @@ function OperationLogScreen() {
                                                 {OPERATION_RESULT_LABELS[log.result] ?? log.result}
                                             </Badge>
                                         </td>
+                                        <td>
+                                            <Button
+                                                variant="secondary"
+                                                onClick={(event) => {
+                                                    event.stopPropagation();
+                                                    detail.open({ logId: log.logId });
+                                                }}
+                                            >
+                                                詳細
+                                            </Button>
+                                        </td>
                                     </tr>
                                 ))}
                             </tbody>
@@ -240,6 +261,7 @@ function OperationLogScreen() {
                     />
                 </>
             )}
+            <OperationLogDialog overlay={detail} />
         </main>
     );
 }

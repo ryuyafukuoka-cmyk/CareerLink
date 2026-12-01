@@ -62,12 +62,28 @@ Open:
 
 1. Success messages use `toast()` (screens receiving `location.state.noticeId` use `hooks/useRouteNotice.js`). `Toaster` mounts itself. Owner to verify.
 2. Round registration from the record form is a stacked dialog; `/rounds/new`, `RoundCreateScreen`, `RoundEditScreen` and `CompanyFormScreen` are deleted. Owner to verify.
-3. Admin graduation year and role changes are dialogs on the user detail (`GraduationYearDialog`, `RoleDialog`). Owner to verify. Record form drawer (`docs/hover-ui.md`, step 4) is still to be decided.
+3. Admin graduation year and role changes are dialogs on the user detail (`GraduationYearDialog`, `RoleDialog`). Owner to verify. The record form stays a full page (owner, 2026-12-01; `docs/hover-ui.md` decision 4).
 4. `HoverCard` is unused. `DropdownMenu` is used only in `UserMenu`, not for row actions.
 5. Not checked: whether the gallery now covers `AppLayout`, `Checkbox`, `EmptyState`, `ErrorMessage`, `Loading`, `Pagination`, `RegionSelect`, `Select`, `TextArea`.
 
 ## Open questions for the owner
 
-- Record form as a drawer vs. a full page (riskiest form, freeze is close). Suggested: migrate the small forms first, then decide.
-- Keep the Noto Sans JP and Klee One options in code, or remove them before the freeze? (Currently kept for comparison.)
-- Is Google Fonts acceptable on the school network, or should fonts be self-hosted?
+- ~~Record form as a drawer vs. a full page~~ Decided 2026-12-01: full page, because the interview section is already a drawer inside it.
+- Noto Sans JP and Klee One stay in code for now (owner, 2026-12-01).
+- ~~Is Google Fonts acceptable on the school network?~~ Yes, keep it (owner, 2026-12-01).
+
+## Update 2026-12-01
+
+- Orphan screens deleted (they were no longer imported): `CompanyFormScreen(.jsx/.css)`, `RoundCreateScreen`, `RoundEditScreen`, `UserGraduationYearScreen`, `UserRoleScreen`.
+- New: operation log detail dialog (`screens/admin/OperationLogDialog.jsx`, overlay `logDetail`, API L-02), opened from a row click or the 詳細 button in `OperationLogScreen`. Not run or tested.
+- Next: record quick view drawer (peek), then decide the record form drawer.
+
+## Update 2026-12-01 (quick view)
+
+- New record quick view drawer: `screens/records/RecordQuickView.jsx` (overlay `recordQuickView`, size `lg`, calls S-02 like the detail page) and the icon button `screens/records/QuickViewButton.jsx`. Footer link 「詳細ページを開く」 goes to SC-02-02, or SC-03-03 with `backTo` when opened from search results.
+- Opened from: record list tables (`RecordListScreen`), search results (`RecordSearchResultScreen`, button sits above the row-wide link), company karte (records, interview and exam tabs, `CompanyKarteSection`), round detail records (`ApplicationRoundDetailScreen`). Not run or tested.
+- Only one `recordQuickView` instance exists per page (each parent renders its own). Next: decide the record form drawer.
+
+## Update 2026-12-01 (decision)
+
+- Record form stays a full page. The hover UI migration is finished: every small form is a dialog, the peeks (record quick view drawer, log detail dialog) exist. Remaining from `docs/hover-ui.md`: step 6 (check `HomeScreen` cards from `menus.js` point to real pages, update README and `mySchedule.md`) and step 7 (hover previews with `HoverCard`, optional, only with data already on the page).

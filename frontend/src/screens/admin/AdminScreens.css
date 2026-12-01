@@ -329,3 +329,8 @@
 .admin-screen__badges {
     align-items: center;
 }
+
+/* Log rows open the detail dialog (SC-06-04) */
+.admin-screen__row {
+    cursor: pointer;
+}

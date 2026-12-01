@@ -28,19 +28,21 @@ Step 1 of the work breakdown (company create and edit dialogs, `screens/companie
 
 Component props are in `components/README.md` (section "Hover UIs (overlays) and motion").
 
+Steps 1-3 are done and the orphan screens are deleted. The operation log detail dialog (step 5, first half) and the record quick view drawer (step 5, second half) are done: `screens/admin/OperationLogDialog.jsx`, `screens/records/RecordQuickView.jsx`.
+
 ## Decision
 
 Every input form becomes a hover UI (an overlay over its parent page). A hover UI has no route of its own and can only be opened from its parent page.
 
-| Form (screen ID)                  | Parent page                                                                                 | Overlay                  |
-| --------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------ |
-| Company create (SC-04-03)         | Company list (SC-04-01)                                                                     | Dialog                   |
-| Company edit (SC-04-03)           | Company detail (SC-04-02)                                                                   | Dialog                   |
-| Round create (SC-02-06)           | Rounds list (SC-02-04)                                                                      | Dialog                   |
-| Progress edit (SC-02-07)          | Round detail (SC-02-05)                                                                     | Dialog                   |
-| Graduation year change (SC-06-05) | User detail (SC-06-02)                                                                      | Dialog                   |
-| Role change (SC-06-06)            | User detail (SC-06-02)                                                                      | Dialog                   |
-| Record create / edit (SC-02-03)   | Record list (SC-02-01) or detail (SC-02-02); also "add record" from round detail (SC-02-05) | Drawer (size `lg`), last |
+| Form (screen ID)                  | Parent page                                                                                 | Overlay                                                    |
+| --------------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Company create (SC-04-03)         | Company list (SC-04-01)                                                                     | Dialog                                                     |
+| Company edit (SC-04-03)           | Company detail (SC-04-02)                                                                   | Dialog                                                     |
+| Round create (SC-02-06)           | Rounds list (SC-02-04)                                                                      | Dialog                                                     |
+| Progress edit (SC-02-07)          | Round detail (SC-02-05)                                                                     | Dialog                                                     |
+| Graduation year change (SC-06-05) | User detail (SC-06-02)                                                                      | Dialog                                                     |
+| Role change (SC-06-06)            | User detail (SC-06-02)                                                                      | Dialog                                                     |
+| Record create / edit (SC-02-03)   | Record list (SC-02-01) or detail (SC-02-02); also "add record" from round detail (SC-02-05) | **Stays a full page** (decided 2026-12-01, see decision 4) |
 
 Stays a full page:
 
@@ -58,7 +60,7 @@ Check when a new overlay is added: count the fields and long text areas. If it c
 
 ## Decisions (owner, 2026-11-26)
 
-1. **Record form = Drawer (size `lg`), built last.** The small dialogs come first and prove the pattern. The `/records/new` and `/records/:recordId/edit` pages stay as they are (already redesigned) until the drawer replaces them. Reuse: the form body becomes `RecordForm.jsx`; the sticky action bar becomes the drawer footer; `returnTo` and form-state preservation are deleted; "register company" and "register round" open as stacked Dialogs.
+1. ~~Record form = Drawer (size `lg`), built last.~~ **Superseded by decision 4 (2026-12-01): the record form stays a full page.** Original text: The small dialogs come first and prove the pattern. The `/records/new` and `/records/:recordId/edit` pages stay as they are (already redesigned) until the drawer replaces them. Reuse: the form body becomes `RecordForm.jsx`; the sticky action bar becomes the drawer footer; `returnTo` and form-state preservation are deleted; "register company" and "register round" open as stacked Dialogs.
 2. **Read-only peeks are added** (both are new, not forms). By the rule above the record quick view is a Drawer (long) and the log detail is a Dialog (about 7 short fields):
 
 | Peek                 | Parent page(s)                                                                  | Overlay | Content                                                                                       |
@@ -70,7 +72,9 @@ Peek rules: the full detail page (SC-02-02 / SC-03-03) stays and keeps its URL, 
 
 Stays a full page: login, first graduation year, search conditions, record detail, company detail (karte), all list pages.
 
-3. **Activity sections open in drawers (owner, 11/26).** On the record form page, general items (time, format, counts, names) stay on the page; long text and interview questions are typed in a per-section drawer (`screens/records/RecordSection.jsx`). Revisit decision 1 (whole record form as a drawer) before step 4, to avoid drawers stacked on a drawer.
+3. **Activity sections open in drawers (owner, 11/26).** On the record form page, general items (time, format, counts, names) stay on the page; long text and interview questions are typed in a per-section drawer (`screens/records/RecordSection.jsx`). Because of this, the whole record form is not a drawer (decision 4), to avoid drawers stacked on a drawer.
+
+4. **Record form stays a full page (owner, 2026-12-01).** `/records/new` and `/records/:recordId/edit` keep their routes, breadcrumbs and menu entries. The interview section is already a drawer inside the form, so a form drawer would put a drawer on a drawer. "Register company" and "register round" stay stacked Dialogs over the page (done). The unsaved-changes check on leaving the page stays as it is.
 
 ## Rules
 
@@ -115,7 +119,7 @@ Record form to "register round" / "register company" no longer navigates away. O
 1. Company: create (list) and edit (detail) dialogs. Smallest, proves the pattern. Add `usePageTitle` to more screens while there if useful.
 2. Round create (rounds list) and progress edit (round detail). Keep rules: stage `considering` allows empty application date, others require it; E-215, E-216; admin picks the target student.
 3. Admin: graduation year and role dialogs on user detail (role: block self-change, warn on last admin, C-203).
-4. Record form drawer (last, decided 11/26): section show/hide by activity type tags, interview question list, `validateActivityRecord(input, mode)`, save draft (S-002) / complete with C-001 (S-003), existing draft locks company and round, instructor edits content only, stacked round/company dialogs.
+4. ~~Record form drawer~~ Cancelled (decision 4, 2026-12-01). Nothing to build; the page keeps: section show/hide by activity type tags, interview question list, `validateActivityRecord(input, mode)`, save draft (S-002) / complete with C-001 (S-003), existing draft locks company and round, instructor edits content only, stacked round/company dialogs.
 5. Peeks (record quick view drawer, log detail dialog), after the record form drawer.
 6. Update `routes/screenRoutes.js`, `routes/breadcrumbs.js`, `auth/menuTree.js`, `README`, and `mySchedule.md`. Check that `HomeScreen` cards (from `menus.js`) still point to real pages.
 7. Hover previews (HoverCard) on company names, stage badges, truncated labels: later, after the forms, and only with data already on the page.
