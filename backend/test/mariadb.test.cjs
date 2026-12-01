@@ -359,3 +359,86 @@ test('未入力の感想を補うと、保存済みの下書きを同じIDで完
     const { data: after } = await api.request('GET', draftsPath, { headers });
     assert.ok(!after.some((record) => record.recordId === draft.recordId));
 });
+
+test('他の学生には下書きが見えず、公開後は氏名を伏せて本文を読める', async () => {
+    const author = await login('record-visibility-author');
+    const reader = await login('record-visibility-reader');
+    const companyName = '公開範囲確認用株式会社';
+
+    const { data: company } = await api.request('POST', '/companies', {
+        headers: author.headers,
+        status: 201,
+        body: {
+            nameOfficial: companyName,
+            nameKatakana: 'コウカイハンイカクニンヨウ',
+            prefectures: ['13'],
+            noWebsite: true,
+        },
+    });
+    const { data: round } = await api.request('POST', '/application-rounds', {
+        headers: author.headers,
+        status: 201,
+        body: {
+            studentUserId: author.id,
+            companyId: company.companyId,
+        },
+    });
+
+    const other = {
+        activityName: '職場見学',
+        content: '設備の点検手順を見学した。',
+        impressionAdvice: '事前に質問を用意するとよい。',
+    };
+    const input = {
+        activityTypes: ['other'],
+        conductedOn: '2026/11/19',
+        sections: { other },
+    };
+    const { data: draft } = await api.request('POST', '/activity-records', {
+        headers: author.headers,
+        status: 201,
+        body: {
+            ...input,
+            mode: 'draft',
+            companyId: company.companyId,
+            applicationRoundId: round.applicationRoundId,
+        },
+    });
+
+    const detailPath = '/activity-records/' + draft.recordId;
+    const searchPath = '/activity-records?companyName=' + encodeURIComponent(companyName);
+
+    // 学生Bには下書きが検索結果に出ず、詳細も取得できない。
+    const { data: before } = await api.request('GET', searchPath, {
+        headers: reader.headers,
+    });
+    assert.equal(before.totalCount, 0);
+    assert.deepEqual(before.items, []);
+
+    const { error } = await api.request('GET', detailPath, {
+        headers: reader.headers,
+        status: 403,
+    });
+    assert.equal(error.code, 'FORBIDDEN');
+
+    // 学生Aが同じ下書きを公開する。
+    await api.request('POST', detailPath + '/complete', {
+        headers: author.headers,
+        body: input,
+    });
+
+    // 学生Bは公開済みの本文を読める。投稿者名・最終編集者名は伏せられる。
+    const { data: after } = await api.request('GET', searchPath, {
+        headers: reader.headers,
+    });
+    assert.equal(after.totalCount, 1);
+    assert.deepEqual(after.items.map((item) => item.recordId), [draft.recordId]);
+
+    const { data: detail } = await api.request('GET', detailPath, {
+        headers: reader.headers,
+    });
+    assert.equal(detail.recordId, draft.recordId);
+    assert.equal(detail.sections.other.content, other.content);
+    assert.equal(detail.posterName, null);
+    assert.equal(detail.lastEditorName, null);
+});
