@@ -442,3 +442,68 @@ test('他の学生には下書きが見えず、公開後は氏名を伏せて�
     assert.equal(detail.posterName, null);
     assert.equal(detail.lastEditorName, null);
 });
+
+test('企業の削除確認後に応募回が追加されると、古い確認では削除できず企業と応募回が残る', async () => {
+    const admin = await login('company-deletion-conflict-admin', 'instructor');
+    const student = await login('company-deletion-conflict-student');
+
+    await api.pool.query(
+        "UPDATE user_roles SET role_id=(SELECT role_id FROM roles WHERE role_name='管理者') WHERE users_id=?",
+        [admin.id],
+    );
+
+    const { data: company } = await api.request('POST', '/companies', {
+        headers: admin.headers,
+        status: 201,
+        body: {
+            nameOfficial: '削除競合確認株式会社',
+            nameKatakana: 'サクジョキョウゴウカクニン',
+            prefectures: ['13'],
+            noWebsite: true,
+        },
+    });
+
+    // 管理者が、応募回がまだない時点の削除内容を確認する。
+    const companyPath = '/companies/' + company.companyId;
+    const impactPath = companyPath + '/deletion-impact';
+    const { data: before } = await api.request('GET', impactPath, {
+        headers: admin.headers,
+    });
+    assert.equal(before.applicationRoundCount, 0);
+
+    // 確認画面を開いている間に、学生が同じ企業へ応募回を追加する。
+    const { data: round } = await api.request('POST', '/application-rounds', {
+        headers: student.headers,
+        status: 201,
+        body: {
+            studentUserId: student.id,
+            companyId: company.companyId,
+        },
+    });
+
+    const { error } = await api.request('DELETE', companyPath, {
+        headers: admin.headers,
+        status: 409,
+        body: {
+            confirmName: company.nameOfficial,
+            expectedDeletionVersion: before.deletionVersion,
+        },
+    });
+    assert.equal(error.code, 'CONFLICT');
+
+    // 再確認すると企業は存在し、追加された応募回が件数に反映される。
+    const { data: after } = await api.request('GET', impactPath, {
+        headers: admin.headers,
+    });
+    assert.equal(after.applicationRoundCount, 1);
+    assert.notEqual(after.deletionVersion, before.deletionVersion);
+
+    // 件数だけでなく、学生が自分の応募回を引き続き取得できることも確かめる。
+    const { data: savedRound } = await api.request(
+        'GET',
+        '/application-rounds/' + round.applicationRoundId,
+        { headers: student.headers },
+    );
+    assert.equal(savedRound.applicationRoundId, round.applicationRoundId);
+    assert.equal(savedRound.companyId, company.companyId);
+});
