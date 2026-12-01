@@ -343,6 +343,14 @@ test('未入力の感想を補うと、保存済みの下書きを同じIDで完
     assert.equal(completed.recordId, draft.recordId);
     assert.equal(completed.status, 'completed');
 
+    // 完了済みの記録に別の本文を送っても、最初に確定した本文を保持する。
+    const secondAttempt = { ...finished, content: '二度目の送信で変更した本文。' };
+    await api.request('POST', path + '/complete', {
+        headers,
+        status: 409,
+        body: { ...input, sections: { other: secondAttempt } },
+    });
+
     const { data: stored } = await api.request('GET', path + '/edit', { headers });
     assert.equal(stored.status, 'completed');
     assert.equal(stored.sections.other.content, finished.content);
