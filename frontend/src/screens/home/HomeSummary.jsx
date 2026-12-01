@@ -192,8 +192,9 @@ function HomeSummary({ role, refreshKey = 0 }) {
         };
     }, [isStudent, requestKey]);
 
-    // After a refresh keep showing the old numbers until the new ones arrive.
-    if (result.key === null) return <Loading />;
+    // After a refresh keep showing the old numbers until the new ones arrive. Not after a role
+    // change: student and staff data have different shapes.
+    if (!result.key?.startsWith(`${role}|`)) return <Loading />;
     if (result.error) {
         return <ErrorMessage error={result.error} onRetry={() => setReloadCount((n) => n + 1)} />;
     }

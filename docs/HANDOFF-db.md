@@ -1,6 +1,6 @@
 # CareerLink: local MariaDB VM hand-off
 
-Companion to [HANDOFF.md](HANDOFF.md) (UI redesign). Branch `ui/redesign-v2-r1`. Nothing here changes repo code. The owner commits and pushes.
+Companion to [HANDOFF.md](HANDOFF.md) (UI redesign). Branch `ui/redesign-v2-r1`. `npm run dev` now uses this database (changed 2026-12-01, not yet run). The owner commits and pushes.
 
 ## Working rules (from the owner)
 
@@ -26,16 +26,21 @@ Companion to [HANDOFF.md](HANDOFF.md) (UI redesign). Branch `ui/redesign-v2-r1`.
 
 ## How to run
 
-PowerShell on Windows, in the repo root (NOT in the VM terminal; the VM has no Node):
+One-time setup on Windows:
+
+1. Copy `backend/.env.example` to `backend/.env` and set `DB_HOST=192.168.177.128`, `DB_USER=careerlink`, `DB_PASSWORD=<dev password>`, `DB_NAME=careerlink`. Never commit it.
+2. In `frontend/.env` set `VITE_USE_MOCK_AUTH=true` and `VITE_USE_DEV_BACKEND=true`.
+3. `npm ci --prefix backend`
+
+Then, with the VM running, in Windows PowerShell at the repo root (NOT in the VM terminal; the VM has no Node):
 
 ```powershell
-$env:DB_HOST="192.168.177.128"
-$env:DB_USER="careerlink"
-$env:DB_PASSWORD="<dev password>"
-$env:DB_NAME="careerlink"
-npm ci --prefix backend
-npm run dev --prefix backend
+npm run dev
 ```
+
+Variables already set in the shell (`$env:DB_HOST` etc.) take priority over `backend/.env`.
+
+Mock server fallback: set `VITE_USE_DEV_BACKEND=false`, then `npm run dev:mock`. `npm run dev:host` still uses the mock server (also with the flag `false`), so the dev-header login is not offered to the LAN.
 
 Dev login (`backend/authorization/devAuthenticate.js`, skips Cognito): send `X-Dev-Sub` (required), `X-Dev-Groups` (`student` / `instructor`), `X-Dev-Name`.
 
@@ -49,7 +54,7 @@ Admin cannot be created by login (no assignment path yet). Promote on the VM: `U
 
 - `$env:...` and `npm` were pasted into the VM terminal by mistake. They belong in Windows PowerShell.
 - `schema.sql` fails with `Table 'users' already exists` if loaded twice. To reset: `DROP DATABASE careerlink; CREATE DATABASE careerlink CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`, then reload.
-- The frontend still uses mock auth (`VITE_USE_MOCK_AUTH=true`); `npm run dev:back` does not send the dev headers. Real integration is Week 6 (`mySchedule.md`).
+- The frontend still uses mock auth (`VITE_USE_MOCK_AUTH=true`). Real integration is Week 6 (`mySchedule.md`).
 
 ## Open items / next
 
@@ -59,8 +64,6 @@ Admin cannot be created by login (no assignment path yet). Promote on the VM: `U
 4. Not yet run: `npm --prefix backend run test:db` (needs `TEST_DB_USER`, `TEST_DB_PASSWORD`, `TEST_DB_HOST`, `TEST_DB_PORT`; creates and drops its own `careerlink_test_*` databases, so the user needs CREATE/DROP privileges).
 5. Before anything outside the owner's PC can reach the VM: change the DB password and restrict the `careerlink` user host.
 
-## Frontend against the real backend (added 2026-11-30, not yet verified)
+## Frontend against the real backend (not yet verified)
 
-1. In `frontend/.env`: `VITE_USE_MOCK_AUTH=true` and `VITE_USE_DEV_BACKEND=true`.
-2. Start the real backend with the DB variables above (not `dev:mock`), then the frontend (`npm run dev --prefix frontend`). The `/api` proxy already points to port 3000.
-3. Pick a user in the dev login switcher. For admin, pick the admin entry once, then run on the VM: `UPDATE user_roles ur JOIN user_auth ua ON ua.users_id=ur.users_id SET ur.role_id=3 WHERE ua.auth_subject='dev-admin';` and log in again.
+After the setup in "How to run", pick a user in the dev login switcher. For admin, pick the admin entry once, then run on the VM: `UPDATE user_roles ur JOIN user_auth ua ON ua.users_id=ur.users_id SET ur.role_id=3 WHERE ua.auth_subject='dev-admin';` and log in again.
