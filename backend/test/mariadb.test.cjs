@@ -280,3 +280,74 @@ test('利用停止した学生は本人情報を取得できず、再ログイ�
     assert.equal(relogin.error.code, 'FORBIDDEN');
     assert.equal(relogin.error.reason, 'ACCOUNT_INACTIVE');
 });
+
+test('未入力の感想を補うと、保存済みの下書きを同じIDで完了できる', async () => {
+    const { headers, id } = await login('draft-completion-student');
+    const { data: company } = await api.request('POST', '/companies', {
+        headers, status: 201,
+        body: {
+            nameOfficial: '下書き完了テスト株式会社',
+            nameKatakana: 'シタガキカンリョウテスト',
+            prefectures: ['13'],
+            noWebsite: true,
+        },
+    });
+    const { data: round } = await api.request('POST', '/application-rounds', {
+        headers, status: 201,
+        body: {
+            studentUserId: id,
+            companyId: company.companyId,
+            applicationDate: '2026/11/19',
+        },
+    });
+
+    const original = { activityName: '職場見学', content: '設備を見学した。' };
+    const input = {
+        activityTypes: ['other'],
+        conductedOn: '2026/11/19',
+        sections: { other: original },
+    };
+    const { data: draft } = await api.request('POST', '/activity-records', {
+        headers, status: 201,
+        body: {
+            ...input,
+            mode: 'draft',
+            companyId: company.companyId,
+            applicationRoundId: round.applicationRoundId,
+        },
+    });
+    assert.equal(draft.status, 'draft');
+
+    const path = '/activity-records/' + draft.recordId;
+    const revised = { ...original, content: '設備と作業手順を見学した。' };
+    const { error } = await api.request('POST', path + '/complete', {
+        headers, status: 400,
+        body: { ...input, sections: { other: revised } },
+    });
+    assert.equal(error.code, 'VALIDATION_ERROR');
+    assert.ok(error.details.some((detail) => detail.field === 'sections.other.impressionAdvice'));
+
+    const { data: saved } = await api.request('GET', path + '/edit', { headers });
+    assert.equal(saved.status, 'draft');
+    assert.equal(saved.sections.other.content, original.content);
+
+    const draftsPath = '/activity-records/drafts';
+    const { data: before } = await api.request('GET', draftsPath, { headers });
+    assert.ok(before.some((record) => record.recordId === draft.recordId));
+
+    const finished = { ...revised, impressionAdvice: '事前に質問を用意するとよい。' };
+    const { data: completed } = await api.request('POST', path + '/complete', {
+        headers,
+        body: { ...input, sections: { other: finished } },
+    });
+    assert.equal(completed.recordId, draft.recordId);
+    assert.equal(completed.status, 'completed');
+
+    const { data: stored } = await api.request('GET', path + '/edit', { headers });
+    assert.equal(stored.status, 'completed');
+    assert.equal(stored.sections.other.content, finished.content);
+    assert.equal(stored.sections.other.impressionAdvice, finished.impressionAdvice);
+
+    const { data: after } = await api.request('GET', draftsPath, { headers });
+    assert.ok(!after.some((record) => record.recordId === draft.recordId));
+});
