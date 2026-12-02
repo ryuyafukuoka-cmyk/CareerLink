@@ -1,0 +1,154 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "CareerLink Notion import",
+    "description": "Gemini の出力形式。1つの企業×応募回ごとに1 entry。分からない項目は null か省略。",
+    "type": "object",
+    "required": ["entries"],
+    "properties": {
+        "entries": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": ["company", "records"],
+                "properties": {
+                    "source": { "type": ["string", "null"] },
+                    "student": {
+                        "type": ["object", "null"],
+                        "properties": {
+                            "displayName": { "type": ["string", "null"] },
+                            "graduationYear": { "type": ["integer", "null"] }
+                        }
+                    },
+                    "company": {
+                        "type": "object",
+                        "required": ["nameOfficial"],
+                        "properties": {
+                            "nameOfficial": { "type": "string" },
+                            "nameKatakana": { "type": ["string", "null"] },
+                            "prefectures": { "type": "array", "items": { "type": "string" } },
+                            "websiteUrl": { "type": ["string", "null"] }
+                        }
+                    },
+                    "round": {
+                        "type": ["object", "null"],
+                        "properties": {
+                            "applicationDate": { "type": ["string", "null"] },
+                            "stage": {
+                                "type": ["string", "null"],
+                                "enum": [
+                                    "considering",
+                                    "inProgress",
+                                    "declined",
+                                    "rejected",
+                                    "offered",
+                                    null
+                                ]
+                            },
+                            "statusNote": { "type": ["string", "null"] }
+                        }
+                    },
+                    "records": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "required": ["activityTypes"],
+                            "properties": {
+                                "conductedOn": { "type": ["string", "null"] },
+                                "activityTypes": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string",
+                                        "enum": ["interview", "exam", "briefing", "other"]
+                                    }
+                                },
+                                "sections": {
+                                    "type": "object",
+                                    "properties": {
+                                        "interview": {
+                                            "type": "object",
+                                            "properties": {
+                                                "durationMinutes": { "type": ["integer", "null"] },
+                                                "interviewFormat": { "type": ["string", "null"] },
+                                                "interviewerCount": { "type": ["integer", "null"] },
+                                                "questions": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "category": {
+                                                                "type": ["string", "null"],
+                                                                "enum": [
+                                                                    "自己紹介・自己PR",
+                                                                    "志望動機・企業理解",
+                                                                    "学校生活・学習",
+                                                                    "IT技術・資格・制作",
+                                                                    "経験・実績",
+                                                                    "人柄・価値観",
+                                                                    "チームワーク・対人関係",
+                                                                    "課題解決・失敗経験",
+                                                                    "将来像・働き方",
+                                                                    "就職活動・選考状況",
+                                                                    "その他",
+                                                                    null
+                                                                ]
+                                                            },
+                                                            "content": {
+                                                                "type": ["string", "null"]
+                                                            },
+                                                            "answer": {
+                                                                "type": ["string", "null"]
+                                                            },
+                                                            "followUps": {
+                                                                "type": "array",
+                                                                "items": { "type": "string" }
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                "impression": { "type": ["string", "null"] },
+                                                "caution": { "type": ["string", "null"] },
+                                                "adviceToJuniors": { "type": ["string", "null"] }
+                                            }
+                                        },
+                                        "exam": {
+                                            "type": "object",
+                                            "properties": {
+                                                "nameFormat": { "type": ["string", "null"] },
+                                                "durationMinutes": { "type": ["integer", "null"] },
+                                                "content": { "type": ["string", "null"] },
+                                                "difficulty": { "type": ["string", "null"] },
+                                                "preparation": { "type": ["string", "null"] },
+                                                "impression": { "type": ["string", "null"] },
+                                                "caution": { "type": ["string", "null"] }
+                                            }
+                                        },
+                                        "briefing": {
+                                            "type": "object",
+                                            "properties": {
+                                                "impression": { "type": ["string", "null"] },
+                                                "newInfo": { "type": ["string", "null"] },
+                                                "keyPoints": { "type": ["string", "null"] },
+                                                "qa": { "type": ["string", "null"] }
+                                            }
+                                        },
+                                        "other": {
+                                            "type": "object",
+                                            "properties": {
+                                                "activityName": { "type": ["string", "null"] },
+                                                "content": { "type": ["string", "null"] },
+                                                "impressionAdvice": { "type": ["string", "null"] },
+                                                "keyPoints": { "type": ["string", "null"] }
+                                            }
+                                        }
+                                    }
+                                },
+                                "remarks": { "type": ["string", "null"] }
+                            }
+                        }
+                    },
+                    "unmapped": { "type": ["string", "null"] }
+                }
+            }
+        }
+    }
+}

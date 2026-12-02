@@ -34,3 +34,6 @@ lerna-debug.log*
 *.njsproj
 *.sln
 *.sw?
+
+# Notion import working data (real student data, never commit)
+tools/notion-import/data/
