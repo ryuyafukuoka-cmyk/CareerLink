@@ -81,7 +81,7 @@ Open:
 ## Update 2026-12-01 (quick view)
 
 - New record quick view drawer: `screens/records/RecordQuickView.jsx` (overlay `recordQuickView`, size `lg`, calls S-02 like the detail page) and the icon button `screens/records/QuickViewButton.jsx`. Footer link 「詳細ページを開く」 goes to SC-02-02, or SC-03-03 with `backTo` when opened from search results.
-- Opened from: record list tables (`RecordListScreen`), search results (`RecordSearchResultScreen`, button sits above the row-wide link), company karte (records, interview and exam tabs, `CompanyKarteSection`), round detail records (`ApplicationRoundDetailScreen`). Not run or tested.
+- Opened from: record list tables (`RecordListScreen`), search page (`RecordSearchScreen`, button sits above the row-wide link), company karte (records, interview and exam tabs, `CompanyKarteSection`), round detail records (`ApplicationRoundDetailScreen`). Not run or tested.
 - Only one `recordQuickView` instance exists per page (each parent renders its own). Next: decide the record form drawer.
 
 ## Update 2026-12-01 (decision)

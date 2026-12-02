@@ -1,22 +1,65 @@
-.region-select__summary {
+.region-select {
+    position: relative;
+}
+
+/* Closed box: looks like the other inputs. */
+.region-select__trigger {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
     cursor: pointer;
 }
 
-.region-select__panel {
-    margin-top: var(--space-2);
-    padding: var(--space-3);
-    background: var(--color-surface);
-    border: var(--border-width) solid var(--color-border);
-    border-radius: var(--radius-sm);
+.region-select__trigger[aria-expanded='true'] > svg {
+    transform: rotate(180deg);
 }
 
-.region-select__group {
-    margin: 0 0 var(--space-3);
-    padding: 0;
-    border: 0;
+.region-select__trigger > svg {
+    flex: none;
+    color: var(--color-text-muted);
+    transition: transform var(--transition-fast);
+}
+
+.region-select__text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.region-select__text[data-empty] {
+    color: var(--color-text-muted);
+}
+
+/* Floats over the page (fixed), so it never pushes content or grows a dialog body.
+   top / left are set by useAnchoredPosition. */
+.region-select .region-select__popover {
+    position: fixed;
+    display: flex;
+    flex-direction: column;
+    width: min(36rem, calc(100vw - 2rem));
+    max-height: min(26rem, 70vh);
+}
+
+.region-select .region-select__popover[data-placement='top'] {
+    transform-origin: bottom;
+}
+
+.region-select__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: var(--space-3) var(--space-4) 0;
+    overflow-y: auto;
+}
+
+.region-select__group + .region-select__group {
+    margin-top: var(--space-3);
 }
 
 .region-select__legend {
+    display: block;
     margin-bottom: var(--space-1);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-bold);
@@ -28,16 +71,43 @@
     gap: var(--space-1) var(--space-3);
 }
 
-.region-select__clear {
-    padding: 0;
+.region-select__footer {
+    display: flex;
+    flex: none;
+    gap: var(--space-3);
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-2) var(--space-4);
+    border-top: var(--border-width) solid var(--color-border);
+}
+
+.region-select__clear,
+.region-select__done {
+    padding: var(--space-1) var(--space-2);
     font: inherit;
     font-size: var(--font-size-sm);
     color: var(--color-primary);
     background: none;
     border: 0;
+    border-radius: var(--radius-sm);
     cursor: pointer;
 }
 
-.region-select__clear:hover:not(:disabled) {
-    text-decoration: underline;
+.region-select__done {
+    font-weight: var(--font-weight-bold);
+}
+
+.region-select__clear:hover:not(:disabled),
+.region-select__done:hover {
+    background: var(--color-primary-soft);
+}
+
+.region-select__clear:disabled {
+    color: var(--color-disabled-text);
+    cursor: not-allowed;
+}
+
+.region-select__clear:focus-visible,
+.region-select__done:focus-visible {
+    outline: 2px solid var(--color-focus);
 }

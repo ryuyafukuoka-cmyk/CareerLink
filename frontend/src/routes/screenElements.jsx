@@ -16,8 +16,7 @@ import RecordListScreen from '@/screens/records/RecordListScreen.jsx';
 import HomeScreen from '@/screens/home/HomeScreen.jsx';
 import ApplicationRoundDetailScreen from '@/screens/rounds/ApplicationRoundDetailScreen.jsx';
 import ApplicationRoundListScreen from '@/screens/rounds/ApplicationRoundListScreen.jsx';
-import RecordSearchConditionScreen from '@/screens/search/RecordSearchConditionScreen.jsx';
-import RecordSearchResultScreen from '@/screens/search/RecordSearchResultScreen.jsx';
+import RecordSearchScreen from '@/screens/search/RecordSearchScreen.jsx';
 import FirstRegistrationScreen from '@/screens/users/FirstRegistrationScreen.jsx';
 import { PATHS } from './paths.js';
 
@@ -32,8 +31,7 @@ export const SCREEN_ELEMENTS = {
     [PATHS.recordNew]: <ActivityRecordFormScreen />,
     [PATHS.recordEdit]: <ActivityRecordFormScreen />,
     [PATHS.recordDetail]: <RecordDetailScreen />,
-    [PATHS.search]: <RecordSearchConditionScreen />,
-    [PATHS.searchResults]: <RecordSearchResultScreen />,
+    [PATHS.search]: <RecordSearchScreen />,
     [PATHS.searchRecordDetail]: <RecordDetailScreen />,
     [PATHS.adminUsers]: <UserListScreen />,
     [PATHS.adminUserDetail]: <UserDetailScreen />,

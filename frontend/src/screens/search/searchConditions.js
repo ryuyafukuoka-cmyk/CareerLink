@@ -1,5 +1,5 @@
-// Search conditions (SC-03-01 / SC-03-02). The searched conditions live in the URL query, so the
-// result page, the detail page "back" link and the "change conditions" link all keep them.
+// Search conditions (SC-03-01 / SC-03-02, one page). The searched conditions live in the URL
+// query, so the detail page "back" link keeps them.
 import { MATCH_MODES } from '@shared/definitions';
 import { isRealDate } from '@/utils/date.js';
 

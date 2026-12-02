@@ -211,3 +211,8 @@
         transition: none;
     }
 }
+
+/* The grid gap already spaces the fields. */
+.company-list__search > .form-field {
+    margin-bottom: 0;
+}

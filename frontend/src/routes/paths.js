@@ -16,7 +16,6 @@ export const PATHS = Object.freeze({
     roundDetail: '/rounds/:roundId',
     // SC-03
     search: '/search',
-    searchResults: '/search/results',
     searchRecordDetail: '/search/records/:recordId',
     // SC-04
     companies: '/companies',

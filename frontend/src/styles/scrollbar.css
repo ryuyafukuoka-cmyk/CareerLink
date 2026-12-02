@@ -1,0 +1,47 @@
+/* App-wide scrollbar. Chrome / Edge / Safari get a slim rounded thumb that darkens on hover and
+   turns green while dragged. Browsers without ::-webkit-scrollbar (Firefox) get the standard
+   scrollbar-width / scrollbar-color version. Colours follow the theme tokens, so dark mode works. */
+:root {
+    --scrollbar-size: 12px;
+    --scrollbar-thumb: color-mix(in srgb, var(--color-text-muted) 45%, transparent);
+    --scrollbar-thumb-hover: color-mix(in srgb, var(--color-text-muted) 75%, transparent);
+    --scrollbar-thumb-active: var(--color-primary);
+}
+
+@supports selector(::-webkit-scrollbar) {
+    ::-webkit-scrollbar {
+        width: var(--scrollbar-size);
+        height: var(--scrollbar-size);
+    }
+
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+        background: transparent;
+    }
+
+    /* The transparent border + background-clip leaves a gap around the thumb, so it looks slim
+       while the grab area stays wide. */
+    ::-webkit-scrollbar-thumb {
+        background: var(--scrollbar-thumb);
+        background-clip: content-box;
+        border: 3px solid transparent;
+        border-radius: 999px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--scrollbar-thumb-hover);
+        background-clip: content-box;
+    }
+
+    ::-webkit-scrollbar-thumb:active {
+        background: var(--scrollbar-thumb-active);
+        background-clip: content-box;
+    }
+}
+
+@supports not selector(::-webkit-scrollbar) {
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--scrollbar-thumb) transparent;
+    }
+}

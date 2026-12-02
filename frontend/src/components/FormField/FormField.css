@@ -25,11 +25,6 @@
     border-radius: var(--radius-sm);
 }
 
-.form-field__hint {
-    font-size: var(--font-size-xs);
-    color: var(--color-text-muted);
-}
-
 .form-field__error {
     font-size: var(--font-size-sm);
     color: var(--color-danger);

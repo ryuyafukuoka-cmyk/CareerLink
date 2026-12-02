@@ -18,8 +18,7 @@ const NODES = {
     [PATHS.roundDetail]: { label: '応募回の活動記録', parent: PATHS.rounds },
 
     [PATHS.search]: { label: '過去情報検索', parent: PATHS.home },
-    [PATHS.searchResults]: { label: '検索結果', parent: PATHS.search },
-    [PATHS.searchRecordDetail]: { label: '記録詳細', parent: PATHS.searchResults },
+    [PATHS.searchRecordDetail]: { label: '記録詳細', parent: PATHS.search },
 
     [PATHS.companies]: { label: '企業一覧', parent: PATHS.home },
     [PATHS.companyDetail]: { label: '企業詳細', parent: PATHS.companies },
@@ -61,7 +60,7 @@ export function buildTrail(pathname, state) {
         let to;
         if (isPage) {
             to = generatePath(key, match.params);
-            if (key === PATHS.searchResults && state?.backTo) to = state.backTo;
+            if (key === PATHS.search && state?.backTo) to = state.backTo;
         }
         trail.unshift({ label: NODES[key].label, to });
     }

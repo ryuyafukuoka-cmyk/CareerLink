@@ -1,4 +1,4 @@
-/* SC-03-01 / SC-03-02 Past-record search. Same look as the company list: soft search panel,
+/* SC-03-01 / SC-03-02 Past-record search (one page). Same look as the company list: soft search panel,
    chips for applied conditions, a directory of results where the whole row opens the record. */
 .record-search {
     display: flex;
@@ -20,30 +20,107 @@
     color: var(--color-text-muted);
 }
 
-/* Condition form */
+/* Search bar + expandable detailed conditions */
 .record-search__form {
     display: flex;
     flex-direction: column;
-    gap: var(--space-5);
-    padding: var(--space-5);
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
     background: var(--color-primary-soft);
     border: var(--border-width) solid var(--color-border);
     border-radius: var(--radius-lg);
 }
 
-.record-search__group {
+.record-search__bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+}
+
+.record-search__bar-input {
+    flex: 1 1 18rem;
+}
+
+.record-search__toggle {
+    display: inline-flex;
+    gap: var(--space-2);
+    align-items: center;
+    padding: var(--space-2) var(--space-3);
+    font: inherit;
+    font-weight: var(--font-weight-bold);
+    color: var(--color-primary);
+    cursor: pointer;
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-primary);
+    border-radius: var(--radius-md);
+}
+
+.record-search__toggle:hover {
+    background: var(--color-primary-soft);
+}
+
+.record-search__toggle:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+}
+
+.record-search__toggle > svg:last-child {
+    transition: transform var(--transition-fast);
+}
+
+.record-search__toggle[aria-expanded='true'] > svg:last-child {
+    transform: rotate(180deg);
+}
+
+.record-search__toggle-count {
+    min-width: 1.25rem;
+    padding: 0 var(--space-1);
+    font-size: var(--font-size-sm);
+    line-height: 1.25rem;
+    text-align: center;
+    color: var(--color-surface);
+    background: var(--color-primary);
+    border-radius: 999px;
+}
+
+.record-search__detail {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
+    gap: var(--space-4);
     padding: var(--space-4) var(--space-5);
     background: var(--color-surface);
     border: var(--border-width) solid var(--color-border);
     border-radius: var(--radius-md);
 }
 
-.record-search__group-title {
-    font-size: var(--font-size-md);
-    color: var(--color-primary);
+/* Opens and closes smoothly: the row grows from 0fr to 1fr. While closed it is hidden, so its
+   fields cannot be tabbed to, and the form gap it would add is cancelled by the negative margin.
+   No transform here: the region list inside is position: fixed and must not be clipped. */
+.record-search__collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    margin-top: calc(var(--space-3) * -1);
+    visibility: hidden;
+    opacity: 0;
+    transition:
+        grid-template-rows 320ms var(--ease-out),
+        margin-top 320ms var(--ease-out),
+        opacity 220ms var(--ease-out),
+        visibility 0s linear 320ms;
+}
+
+.record-search__collapse[data-open='true'] {
+    grid-template-rows: 1fr;
+    margin-top: 0;
+    visibility: visible;
+    opacity: 1;
+    transition-delay: 0s;
+}
+
+.record-search__collapse-inner {
+    min-height: 0;
+    overflow: hidden;
 }
 
 .record-search__grid {
@@ -51,10 +128,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-4);
     align-items: start;
-}
-
-.record-search__grid--keyword {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
 }
 
 .record-search__tiles {
@@ -111,20 +184,6 @@
 }
 
 /* Results */
-.record-search__top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4);
-}
-
-.record-search__change {
-    display: inline-flex;
-    gap: var(--space-2);
-    align-items: center;
-}
-
 .record-search__summary {
     display: flex;
     flex-wrap: wrap;
@@ -240,7 +299,6 @@
 
 @media (max-width: 800px) {
     .record-search__grid,
-    .record-search__grid--keyword,
     .record-search__item {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -251,10 +309,16 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .record-search__collapse,
     .record-search__chip,
     .record-search__tile,
     .record-search__item {
         animation: none;
         transition: none;
     }
+}
+
+/* The grid / flex gap already spaces the fields. */
+.record-search__detail .form-field {
+    margin-bottom: 0;
 }

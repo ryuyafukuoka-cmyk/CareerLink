@@ -473,7 +473,28 @@ function RecordForm({ companies, students, record }) {
                             </FormField>
                         )}
 
-                        <FormField label="企業" required error={fieldErrors.companyId}>
+                        <FormField
+                            label="企業"
+                            required
+                            error={fieldErrors.companyId}
+                            hint={
+                                isEdit ? (
+                                    '企業と応募回は保存後に変更できません。誤っている場合は、この記録を削除して登録し直してください。'
+                                ) : (
+                                    <>
+                                        企業が見つからない場合は、
+                                        <button
+                                            type="button"
+                                            className="record-form__link"
+                                            onClick={() => companyForm.open()}
+                                        >
+                                            企業を登録
+                                        </button>
+                                        してください。
+                                    </>
+                                )
+                            }
+                        >
                             <Tooltip content={lockedTip} focusable className="record-form__locked">
                                 <Combobox
                                     placeholder="企業を選択（名前で絞り込めます）"
@@ -487,29 +508,35 @@ function RecordForm({ companies, students, record }) {
                                 />
                             </Tooltip>
                         </FormField>
-                        {isEdit ? (
-                            <p className="record-form__hint">
-                                企業と応募回は保存後に変更できません。誤っている場合は、この記録を削除して登録し直してください。
-                            </p>
-                        ) : (
-                            <p className="record-form__hint">
-                                企業が見つからない場合は、
-                                <button
-                                    type="button"
-                                    className="record-form__link"
-                                    onClick={() => companyForm.open()}
-                                >
-                                    企業を登録
-                                </button>
-                                してください。
-                            </p>
-                        )}
 
                         <FormField
                             group
                             label="応募回"
                             required
                             error={fieldErrors.applicationRoundId}
+                            hint={
+                                isEdit ? undefined : (
+                                    <>
+                                        応募回がない場合は、
+                                        <button
+                                            type="button"
+                                            className="record-form__link"
+                                            disabled={!roundsKey}
+                                            onClick={() =>
+                                                roundForm.open({
+                                                    companyId: values.companyId,
+                                                    studentUserId: values.studentUserId,
+                                                })
+                                            }
+                                        >
+                                            応募回を登録
+                                        </button>
+                                        してください。
+                                        {selectedRound &&
+                                            `（選考段階：${STAGE_LABELS[selectedRound.stage]}）`}
+                                    </>
+                                )
+                            }
                         >
                             {roundOptions.length > 0 ? (
                                 <Tooltip
@@ -541,27 +568,6 @@ function RecordForm({ companies, students, record }) {
                                 error={roundsError}
                                 onRetry={() => setReloadCount((n) => n + 1)}
                             />
-                        )}
-                        {!isEdit && (
-                            <p className="record-form__hint">
-                                応募回がない場合は、
-                                <button
-                                    type="button"
-                                    className="record-form__link"
-                                    disabled={!roundsKey}
-                                    onClick={() =>
-                                        roundForm.open({
-                                            companyId: values.companyId,
-                                            studentUserId: values.studentUserId,
-                                        })
-                                    }
-                                >
-                                    応募回を登録
-                                </button>
-                                してください。
-                                {selectedRound &&
-                                    `（選考段階：${STAGE_LABELS[selectedRound.stage]}）`}
-                            </p>
                         )}
 
                         <FormField

@@ -5,4 +5,10 @@
 @import './styles/reset.css';
 @import './styles/base.css';
 @import './styles/controls.css';
+@import './styles/hint.css';
 @import './styles/motion.css';
+@import './styles/scrollbar.css';
+
+html {
+    scrollbar-gutter: stable;
+}

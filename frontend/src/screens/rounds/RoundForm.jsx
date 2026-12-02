@@ -140,7 +140,25 @@ function RoundForm({ id, companies, students, defaults = null, onSaved, onStatus
                     </FormField>
                 )}
 
-                <FormField label="企業" required error={errorText('companyId')}>
+                <FormField
+                    label="企業"
+                    required
+                    error={errorText('companyId')}
+                    hint={
+                        <>
+                            企業が見つからない場合は、先に
+                            <button
+                                type="button"
+                                className="round-screen__link"
+                                disabled={submitting}
+                                onClick={() => companyForm.open()}
+                            >
+                                企業を登録
+                            </button>
+                            してください。
+                        </>
+                    }
+                >
                     <Combobox
                         placeholder="企業名で絞り込み"
                         options={companyList.map((c) => ({
@@ -152,23 +170,10 @@ function RoundForm({ id, companies, students, defaults = null, onSaved, onStatus
                         disabled={submitting}
                     />
                 </FormField>
-                <p className="round-form__hint">
-                    企業が見つからない場合は、先に
-                    <button
-                        type="button"
-                        className="round-screen__link"
-                        disabled={submitting}
-                        onClick={() => companyForm.open()}
-                    >
-                        企業を登録
-                    </button>
-                    してください。
-                </p>
-
                 <FormField
                     label="応募日"
                     error={errorText('applicationDate')}
-                    hint="任意です。入力または、カレンダーから選べます。"
+                    hint="任意です。入力または、カレンダーから選べます。選考段階は「未応募・検討中」で登録され、登録後に変更できます。"
                 >
                     <DatePicker
                         value={values.applicationDate}
@@ -176,9 +181,6 @@ function RoundForm({ id, companies, students, defaults = null, onSaved, onStatus
                         disabled={submitting}
                     />
                 </FormField>
-                <p className="round-form__hint">
-                    選考段階は「未応募・検討中」で登録されます。登録後に変更できます。
-                </p>
             </form>
             <CompanyFormDialog overlay={companyForm} />
         </>

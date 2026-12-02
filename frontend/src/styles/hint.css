@@ -1,0 +1,18 @@
+/* Small helper text. One size, one colour, no margin of its own: the space around it comes from
+   the parent (a flex/grid gap, or FormField's own gap), so every hint sits the same way. */
+.form-field__hint,
+.record-form__hint,
+.round-form__hint,
+.interview-section__hint,
+.record-search__bar-hint {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-base, 1.6);
+    color: var(--color-text-muted);
+}
+
+/* A link or button inside a hint reads as part of the sentence. */
+.form-field__hint a,
+.form-field__hint button {
+    font-size: inherit;
+}

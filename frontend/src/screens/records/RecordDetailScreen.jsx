@@ -54,8 +54,8 @@ function RecordDetailScreen() {
 
     // From search: go back to the same results (conditions and page) when the link passed them.
     // On success the breadcrumb does this; the link below is for the error view.
-    const backPath = fromSearch ? (state?.backTo ?? PATHS.searchResults) : PATHS.records;
-    const backLabel = fromSearch ? '検索結果' : '活動記録一覧';
+    const backPath = fromSearch ? (state?.backTo ?? PATHS.search) : PATHS.records;
+    const backLabel = fromSearch ? '過去情報検索' : '活動記録一覧';
 
     usePageTitle(result.data?.company.nameOfficial);
     useRouteNotice();

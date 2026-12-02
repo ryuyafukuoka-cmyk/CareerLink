@@ -48,8 +48,8 @@ export const SCREENS = [
     // SC-02-06 (round create) is a dialog (RoundFormDialog) with no route.
     // SC-02-07 (progress edit) is a dialog (RoundEditDialog) with no route.
 
-    { screenId: 'SC-03-01', name: '過去情報検索条件', path: PATHS.search, access: 'any' },
-    { screenId: 'SC-03-02', name: '過去情報検索結果', path: PATHS.searchResults, access: 'any' },
+    // SC-03-01 (conditions) and SC-03-02 (results) are one page.
+    { screenId: 'SC-03-01', name: '過去情報検索', path: PATHS.search, access: 'any' },
     {
         screenId: 'SC-03-03',
         name: '過去活動記録詳細',
