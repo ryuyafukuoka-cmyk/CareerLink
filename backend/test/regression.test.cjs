@@ -99,3 +99,29 @@ test('Lambda health is public and a protected route requires authorizer claims',
     assert.equal(protectedRoute.statusCode, 401);
     assert.equal(JSON.parse(protectedRoute.body).error.code, 'UNAUTHORIZED');
 });
+
+
+test('Lambda rejects DB connections without a TLS CA file', () => {
+    const { spawnSync } = require('node:child_process');
+    const path = require('node:path');
+
+    const env = {
+        ...process.env,
+        AWS_LAMBDA_FUNCTION_NAME: 'careerlink-test',
+    };
+
+    delete env.DB_SSL_CA_FILE;
+
+    const result = spawnSync(
+        process.execPath,
+        ['-e', "require('./db/pool').getPool()"],
+        {
+            cwd: path.resolve(__dirname, '..'),
+            env,
+            encoding: 'utf8',
+        }
+    );
+
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /DB_SSL_CA_FILE/);
+});
