@@ -4,7 +4,14 @@ Notion markdown → (Gemini) → JSON → (importer) → local MariaDB VM. Never
 
 ## Flow
 
-1. Put the Notion export in `tools/notion-import/data/md/` (git-ignored, contains real student data).
+1. Unzip the Notion export (Markdown & CSV) to a short path, e.g. `C:\notion`. Then tidy it into `tools/notion-import/data/md/` (git-ignored, real student data):
+
+    ```powershell
+    node tools/notion-import/prepare.mjs --in C:\notion --out tools/notion-import/data/md
+    ```
+
+    This drops 予定 rows and non-activity pages, names files `YYYY-MM-DD_LASTNAME.md` (e.g. `2026-10-01_GONZAGA.md`) (`_2`, `_3` if the same person has several on one day), and writes `data/student-names.json` (surname → `name` + `romaji`). Open that file, fix names and fill in empty `romaji` (family name only, e.g. `Fukuoka`) (warnings list what's missing), then re-run. Delete old files in `data/md` and `data/json` first if you ran an earlier version.
+
 2. Convert with Gemini (Windows PowerShell, repo root):
 
     ```powershell
@@ -12,7 +19,7 @@ Notion markdown → (Gemini) → JSON → (importer) → local MariaDB VM. Never
     node tools/notion-import/convert.mjs --model <gemini-model> --in tools/notion-import/data/md --out tools/notion-import/data/json
     ```
 
-    Converted files are skipped on re-run (`--force` to redo). Failures are listed at the end.
+    Converted files are skipped on re-run (`--force` to redo). Files that produce no entries get no JSON (so they are sent again on re-run). Failures are listed at the end.
 
 3. Look at a few JSON files by hand, then dry run (everything is rolled back):
 

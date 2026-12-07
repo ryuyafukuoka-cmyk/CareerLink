@@ -3,7 +3,7 @@
 // 使い方（リポジトリのルートで）:
 //   $env:GEMINI_API_KEY = "..."
 //   node tools/notion-import/convert.mjs --model <モデル名> --in tools/notion-import/data/md --out tools/notion-import/data/json
-// オプション: --concurrency 3（同時リクエスト数）, --force（変換済みも上書き）
+// オプション: --concurrency 3（同時リクエスト数）, --rpm 10（1分あたりの最大リクエスト数。無料枠は15/分が上限）, --force（変換済みも上書き）
 // 変換済みのJSONは飛ばすので、途中で止まっても再実行できる。
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -12,13 +12,14 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 function parseArgs(argv) {
-    const args = { model: null, input: null, output: null, concurrency: 3, force: false };
+    const args = { model: null, input: null, output: null, concurrency: 3, force: false, rpm: 10 };
     for (let i = 0; i < argv.length; i += 1) {
         const a = argv[i];
         if (a === '--model') args.model = argv[(i += 1)];
         else if (a === '--in') args.input = argv[(i += 1)];
         else if (a === '--out') args.output = argv[(i += 1)];
         else if (a === '--concurrency') args.concurrency = Math.max(1, Number(argv[(i += 1)]) || 1);
+        else if (a === '--rpm') args.rpm = Math.max(1, Number(argv[(i += 1)]) || 1);
         else if (a === '--force') args.force = true;
         else throw new Error(`Unknown argument: ${a}`);
     }
@@ -40,7 +41,7 @@ async function listMarkdown(dir) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function callGemini({ apiKey, model, systemPrompt, schema, markdown }) {
+async function callGemini({ apiKey, model, systemPrompt, schema, markdown, throttle }) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
     const body = {
         systemInstruction: { parts: [{ text: systemPrompt }] },
@@ -51,7 +52,8 @@ async function callGemini({ apiKey, model, systemPrompt, schema, markdown }) {
             responseJsonSchema: schema,
         },
     };
-    for (let attempt = 1; attempt <= 4; attempt += 1) {
+    for (let attempt = 1; attempt <= 6; attempt += 1) {
+        await throttle();
         const res = await fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
@@ -69,8 +71,10 @@ async function callGemini({ apiKey, model, systemPrompt, schema, markdown }) {
         }
         const retryable = res.status === 429 || res.status >= 500;
         const detail = (await res.text()).slice(0, 300);
-        if (!retryable || attempt === 4) throw new Error(`HTTP ${res.status}: ${detail}`);
-        await sleep(2000 * 2 ** (attempt - 1));
+        if (!retryable || attempt === 6) throw new Error(`HTTP ${res.status}: ${detail}`);
+        const retryAfter = Number(res.headers.get('retry-after')) || 0;
+        // 429（分あたりの上限）は1分の枠が空くまで待つ
+        await sleep(res.status === 429 ? Math.max(retryAfter * 1000, 30000) : 2000 * 2 ** (attempt - 1));
     }
     throw new Error('unreachable');
 }
@@ -84,6 +88,15 @@ async function main() {
     const schema = JSON.parse(await readFile(path.join(here, 'import.schema.json'), 'utf8'));
     delete schema.$schema;
 
+    // 全ワーカー共通で、リクエストの間隔を 60秒 / rpm 以上あける
+    let nextAt = 0;
+    const gap = 60000 / args.rpm;
+    async function throttle() {
+        const at = Math.max(Date.now(), nextAt);
+        nextAt = at + gap;
+        if (at > Date.now()) await sleep(at - Date.now());
+    }
+
     await mkdir(args.output, { recursive: true });
     const files = await listMarkdown(args.input);
     console.log(`${files.length} markdown file(s), model=${args.model}`);
@@ -92,12 +105,13 @@ async function main() {
     const failures = [];
     let done = 0;
     let skipped = 0;
+    let empty = 0;
 
     async function worker() {
         while (next < files.length) {
             const file = files[next++];
             const rel = path.relative(args.input, file);
-            const outFile = path.join(args.output, rel.split(path.sep).join('__') + '.json');
+            const outFile = path.join(args.output, rel.split(path.sep).join('__').replace(/\.(md|markdown)$/i, '') + '.json');
             if (!args.force && (await stat(outFile).catch(() => null))) {
                 skipped += 1;
                 continue;
@@ -110,8 +124,14 @@ async function main() {
                     systemPrompt,
                     schema,
                     markdown,
+                    throttle,
                 });
-                for (const entry of result.entries ?? []) entry.source = rel;
+                if (!result.entries?.length) {
+                    empty += 1;
+                    console.log(`skip ${rel} (no entries, JSON not written)`);
+                    continue;
+                }
+                for (const entry of result.entries) entry.source = rel;
                 await writeFile(outFile, JSON.stringify(result, null, 2) + '\n', 'utf8');
                 done += 1;
                 console.log(`ok   ${rel} (${result.entries?.length ?? 0} entries)`);
@@ -123,7 +143,7 @@ async function main() {
     }
 
     await Promise.all(Array.from({ length: args.concurrency }, worker));
-    console.log(`\nconverted ${done}, skipped ${skipped}, failed ${failures.length}`);
+    console.log(`\nconverted ${done}, skipped ${skipped}, empty ${empty}, failed ${failures.length}`);
     if (failures.length) process.exitCode = 1;
 }
 
