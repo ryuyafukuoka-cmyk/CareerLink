@@ -338,7 +338,15 @@ async function importEntry(conn, ctx, entry, label, stats) {
     // 企業（正式名称を正規化して既存と照合）
     const [companyRows] = await conn.query('SELECT company_id, company_name FROM companies');
     const key = normalizeName(nameOfficial);
-    const found = companyRows.find((c) => normalizeName(c.company_name) === key);
+    // enrich.mjs が正式名称へ置き換えた場合、元の呼び名（aliases）でも既存企業と照合する。
+    const aliasKeys = new Set(
+        (Array.isArray(entry.company.aliases) ? entry.company.aliases : [])
+            .map((a) => (typeof a === 'string' ? normalizeName(a) : ''))
+            .filter(Boolean),
+    );
+    const found =
+        companyRows.find((c) => normalizeName(c.company_name) === key) ??
+        companyRows.find((c) => aliasKeys.has(normalizeName(c.company_name)));
     let companyId;
     const website = trimOrNull(entry.company.websiteUrl);
     if (found) {
