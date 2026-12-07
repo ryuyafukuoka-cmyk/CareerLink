@@ -56,3 +56,8 @@ Forms open as a dialog or drawer over their parent page (decision and plan: `doc
 
 Motion: tokens `--transition-fast` / `-base` / `-slow`, `--ease-out` / `--ease-in` in `styles/tokens.css`; shared enter animation in `styles/motion.css`.
 Every new component animates its actions quietly (120-320ms, fade and a few pixels of movement) and has its own `prefers-reduced-motion` block.
+
+## Markdown
+
+- `Markdown` (`components/Markdown/`): read-only Markdown view (headings, lists, task lists, quotes, code, tables, bold / italic / strike, links). Props: `children` (string), `className`. Plain text keeps its line breaks. Raw HTML is shown as text; only http(s) and mailto links are made clickable. Headings are shifted down (`#` renders as h3). Parser: `utils/markdown.js`.
+- `MarkdownField` (`components/MarkdownField/`): `TextArea` with an 編集 / プレビュー switch. Same props as `TextArea` (`value`, `onChange`, `rows`); use inside a `FormField`. Used for every long-text field of the record form except interview questions, which keep their own format.

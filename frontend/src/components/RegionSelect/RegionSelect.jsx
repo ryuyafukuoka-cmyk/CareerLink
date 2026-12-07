@@ -1,16 +1,18 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronDown } from 'lucide-react';
 import { AREAS, PREFECTURES, getRegionName } from '@shared/definitions';
 import Checkbox from '@/components/Checkbox/Checkbox.jsx';
 import { useFormField } from '@/components/FormField/useFormField.js';
 import { useAnchoredPosition } from '@/hooks/useAnchoredPosition.js';
-import { useClickOutside } from '@/hooks/useClickOutside.js';
 import { usePresence } from '@/hooks/usePresence.js';
 import { classNames } from '@/utils/classNames.js';
 import '@/styles/popover.css';
 import './RegionSelect.css';
 
 const MAX_NAMES_IN_SUMMARY = 3;
+// Controls that take focus with Tab (the dialog panel has tabindex=-1 and is not one of them).
+const TAB_STOPS = 'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
 // Text on the closed box, e.g. "三重県、愛知県 ほか2件".
 function summarize(value) {
@@ -23,7 +25,10 @@ function summarize(value) {
 // Multi-select for regions: hiring areas (48-55) and prefectures (1-47) in one box.
 // They are independent values: choosing an area never selects prefectures.
 // The list floats over the page like the DatePicker calendar, so opening it never pushes the
-// content below. It closes with 完了, Esc, a click outside, or when focus moves to another control.
+// content below. It is drawn outside the component that opened it (inside the surrounding
+// dialog layer, or the page body), so a transformed parent (a dialog that steps back while
+// another one opens) can never move it. It stays open while regions are picked and closes only
+// with 完了, Esc, a press outside, or Tab to a control outside.
 // value: region IDs (string[]). onChange gets the new array, in ID order.
 function RegionSelect({ value, onChange, disabled = false, className }) {
     const field = useFormField();
@@ -31,10 +36,39 @@ function RegionSelect({ value, onChange, disabled = false, className }) {
     const popoverRef = useRef(null);
     const triggerRef = useRef(null);
     const [open, setOpen] = useState(false);
+    const [layer, setLayer] = useState(null); // where the list is drawn, chosen when it opens
 
     const { mounted, state } = usePresence(open);
-    useAnchoredPosition(wrapperRef, popoverRef, mounted);
-    useClickOutside(wrapperRef, () => setOpen(false), open);
+    useAnchoredPosition(wrapperRef, popoverRef, mounted && layer !== null);
+
+    // Close on a press outside the box and the list. The list is not inside the wrapper in the
+    // DOM any more, so both are checked.
+    useEffect(() => {
+        if (!open) return undefined;
+        function handlePointerDown(event) {
+            const path = event.composedPath();
+            const inside = path.includes(wrapperRef.current) || path.includes(popoverRef.current);
+            // A node that was replaced by a re-render is not an outside click.
+            if (inside || !document.contains(event.target)) return;
+            // On a dialog's dimmed backdrop the first press only closes the list; it must not
+            // also close the dialog. (Cancelling pointerdown suppresses the mouse events.)
+            if (event.target.classList?.contains('overlay__backdrop')) event.preventDefault();
+            setOpen(false);
+        }
+        document.addEventListener('pointerdown', handlePointerDown);
+        return () => document.removeEventListener('pointerdown', handlePointerDown);
+    }, [open]);
+
+    function toggleOpen(event) {
+        if (!open) {
+            setLayer(wrapperRef.current.closest('.overlay') ?? document.body);
+            // Opened with the keyboard: move into the list (it is not next in tab order inside a dialog).
+            if (event.detail === 0) {
+                setTimeout(() => popoverRef.current?.querySelector('input')?.focus(), 0);
+            }
+        }
+        setOpen(!open);
+    }
 
     function toggle(id) {
         const next = value.includes(id) ? value.filter((v) => v !== id) : [...value, id];
@@ -71,12 +105,15 @@ function RegionSelect({ value, onChange, disabled = false, className }) {
             ref={wrapperRef}
             className={classNames('region-select', className)}
             onBlur={(event) => {
-                // Focus moved to another control (for example Tab). A null target is a click on
-                // a non-focusable spot; useClickOutside covers that.
+                // Tab moved focus to a control outside: close. Focus going to the dialog panel
+                // or the page (a click on a label) is not leaving, so it never closes the list.
+                const next = event.relatedTarget;
                 if (
                     open &&
-                    event.relatedTarget &&
-                    !wrapperRef.current.contains(event.relatedTarget)
+                    next instanceof Element &&
+                    next.matches(TAB_STOPS) &&
+                    !wrapperRef.current.contains(next) &&
+                    !popoverRef.current?.contains(next)
                 ) {
                     setOpen(false);
                 }
@@ -103,7 +140,7 @@ function RegionSelect({ value, onChange, disabled = false, className }) {
                 aria-invalid={field?.invalid || undefined}
                 aria-describedby={field?.describedBy}
                 disabled={disabled}
-                onClick={() => setOpen((current) => !current)}
+                onClick={toggleOpen}
             >
                 <span className="region-select__text" data-empty={value.length === 0 || undefined}>
                     {summarize(value)}
@@ -111,33 +148,47 @@ function RegionSelect({ value, onChange, disabled = false, className }) {
                 <ChevronDown size={16} aria-hidden="true" />
             </button>
 
-            {mounted && (
-                <div
-                    ref={popoverRef}
-                    className="popover region-select__popover"
-                    data-state={state}
-                    role="dialog"
-                    aria-label="勤務地を選択"
-                >
-                    <div className="region-select__body">
-                        {renderGroup('エリア採用', AREAS, 'region-select-areas')}
-                        {renderGroup('都道府県', PREFECTURES, 'region-select-prefectures')}
-                    </div>
-                    <div className="region-select__footer">
-                        <button
-                            type="button"
-                            className="region-select__clear"
-                            onClick={() => onChange([])}
-                            disabled={value.length === 0}
-                        >
-                            選択をすべて解除
-                        </button>
-                        <button type="button" className="region-select__done" onClick={close}>
-                            完了
-                        </button>
-                    </div>
-                </div>
-            )}
+            {mounted &&
+                layer &&
+                createPortal(
+                    <div
+                        ref={popoverRef}
+                        className="popover region-select__popover"
+                        data-state={state}
+                        role="dialog"
+                        aria-label="勤務地を選択"
+                    >
+                        <div className="region-select__body">
+                            {renderGroup('エリア採用', AREAS, 'region-select-areas')}
+                            {renderGroup('都道府県', PREFECTURES, 'region-select-prefectures')}
+                        </div>
+                        <div className="region-select__footer">
+                            <button
+                                type="button"
+                                className="region-select__clear"
+                                onClick={() => onChange([])}
+                                disabled={value.length === 0}
+                            >
+                                選択をすべて解除
+                            </button>
+                            <button
+                                type="button"
+                                className="region-select__done"
+                                onClick={close}
+                                onKeyDown={(event) => {
+                                    // Last control of the list: Tab leaves it and closes it.
+                                    if (event.key === 'Tab' && !event.shiftKey) {
+                                        event.preventDefault();
+                                        close();
+                                    }
+                                }}
+                            >
+                                完了
+                            </button>
+                        </div>
+                    </div>,
+                    layer,
+                )}
         </div>
     );
 }

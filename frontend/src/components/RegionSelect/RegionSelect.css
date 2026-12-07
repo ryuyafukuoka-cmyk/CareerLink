@@ -33,17 +33,18 @@
     color: var(--color-text-muted);
 }
 
-/* Floats over the page (fixed), so it never pushes content or grows a dialog body.
+/* Floats over the page (fixed, drawn in the dialog layer or body), so it never pushes content or
+   grows a dialog body.
    top / left are set by useAnchoredPosition. */
-.region-select .region-select__popover {
+.popover.region-select__popover {
     position: fixed;
     display: flex;
     flex-direction: column;
-    width: min(36rem, calc(100vw - 2rem));
+    width: min(41rem, calc(100vw - 2rem));
     max-height: min(26rem, 70vh);
 }
 
-.region-select .region-select__popover[data-placement='top'] {
+.popover.region-select__popover[data-placement='top'] {
     transform-origin: bottom;
 }
 
@@ -67,7 +68,7 @@
 
 .region-select__options {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
     gap: var(--space-1) var(--space-3);
 }
 
@@ -110,4 +111,9 @@
 .region-select__clear:focus-visible,
 .region-select__done:focus-visible {
     outline: 2px solid var(--color-focus);
+}
+
+/* Names stay on one line (北陸・甲信越 used to wrap); the columns are wide enough for the longest. */
+.region-select__options .checkbox__label {
+    white-space: nowrap;
 }

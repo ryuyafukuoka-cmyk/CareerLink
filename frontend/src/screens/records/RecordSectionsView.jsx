@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import { getSectionDefinitions } from '@shared/definitions';
 import Badge from '@/components/Badge/Badge.jsx';
+import Markdown from '@/components/Markdown/Markdown.jsx';
 import './RecordScreens.css';
 
 const EMPTY = '—';
@@ -62,6 +63,9 @@ function RecordSectionsView({ activityTypes, sections }) {
                                     <dd>
                                         {field.input === 'questions' ? (
                                             <QuestionsView questions={values.questions} />
+                                        ) : field.input === 'textarea' &&
+                                          !isBlank(values[field.name]) ? (
+                                            <Markdown>{String(values[field.name])}</Markdown>
                                         ) : (
                                             show(values[field.name])
                                         )}

@@ -1,0 +1,127 @@
+/* Read-only Markdown. white-space is reset because parents (record view) use pre-wrap. */
+.markdown {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.7;
+}
+
+.markdown > :first-child {
+    margin-top: 0;
+}
+
+.markdown > :last-child {
+    margin-bottom: 0;
+}
+
+.markdown p,
+.markdown ul,
+.markdown ol,
+.markdown blockquote,
+.markdown pre,
+.markdown hr,
+.markdown .markdown__table-wrap {
+    margin: 0 0 var(--space-3);
+}
+
+.markdown h3,
+.markdown h4,
+.markdown h5,
+.markdown h6 {
+    margin: var(--space-4) 0 var(--space-2);
+    line-height: 1.4;
+}
+
+.markdown h3 {
+    font-size: var(--font-size-lg);
+}
+
+.markdown h4 {
+    font-size: var(--font-size-md);
+}
+
+.markdown h5,
+.markdown h6 {
+    font-size: var(--font-size-sm);
+}
+
+.markdown ul,
+.markdown ol {
+    padding-left: var(--space-5);
+}
+
+.markdown li > ul,
+.markdown li > ol {
+    margin: var(--space-1) 0 0;
+}
+
+.markdown__task {
+    list-style: none;
+    margin-left: calc(-1 * var(--space-5));
+}
+
+.markdown__task input {
+    margin-right: var(--space-2);
+    vertical-align: middle;
+}
+
+.markdown a {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.markdown code {
+    padding: 0.1em 0.4em;
+    font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+    font-size: 0.9em;
+    background: var(--color-surface-alt);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+}
+
+.markdown pre {
+    overflow-x: auto;
+    padding: var(--space-3);
+    background: var(--color-surface-alt);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    white-space: pre;
+}
+
+.markdown pre code {
+    padding: 0;
+    background: none;
+    border: 0;
+}
+
+.markdown blockquote {
+    padding: var(--space-1) var(--space-4);
+    color: var(--color-text-muted);
+    border-left: 3px solid var(--color-border-strong);
+}
+
+.markdown hr {
+    border: 0;
+    border-top: var(--border-width) solid var(--color-border);
+}
+
+.markdown__table-wrap {
+    overflow-x: auto;
+}
+
+.markdown table {
+    border-collapse: collapse;
+    font-size: var(--font-size-sm);
+}
+
+.markdown th,
+.markdown td {
+    padding: var(--space-2) var(--space-3);
+    text-align: left;
+    vertical-align: top;
+    border: var(--border-width) solid var(--color-border);
+}
+
+.markdown th {
+    background: var(--color-surface-alt);
+}

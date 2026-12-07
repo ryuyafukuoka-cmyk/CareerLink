@@ -1,5 +1,5 @@
 import FormField from '@/components/FormField/FormField.jsx';
-import TextArea from '@/components/TextArea/TextArea.jsx';
+import MarkdownField from '@/components/MarkdownField/MarkdownField.jsx';
 import TextInput from '@/components/TextInput/TextInput.jsx';
 import { RECORD_NUMBER_LIMITS } from '../../../../backend/common/recordInput.mjs';
 
@@ -24,7 +24,7 @@ function SimpleSection({ section, value, onChange, errors = {} }) {
                     error={errors[field.name]}
                 >
                     {field.input === 'textarea' ? (
-                        <TextArea value={value[field.name]} onChange={set(field.name)} />
+                        <MarkdownField value={value[field.name]} onChange={set(field.name)} />
                     ) : (
                         <TextInput
                             type={field.input === 'number' ? 'number' : 'text'}

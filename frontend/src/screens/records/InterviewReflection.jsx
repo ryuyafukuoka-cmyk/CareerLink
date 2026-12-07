@@ -1,5 +1,5 @@
 import FormField from '@/components/FormField/FormField.jsx';
-import TextArea from '@/components/TextArea/TextArea.jsx';
+import MarkdownField from '@/components/MarkdownField/MarkdownField.jsx';
 import OptionalFields from './OptionalFields.jsx';
 
 // Impression (required) and the optional notes of an interview, shown on the interview card.
@@ -10,7 +10,7 @@ function InterviewReflection({ value, onChange, errors = {} }) {
     return (
         <>
             <FormField label="面接の所感" required error={errors.impression}>
-                <TextArea value={value.impression} onChange={fromEvent('impression')} />
+                <MarkdownField value={value.impression} onChange={fromEvent('impression')} />
             </FormField>
 
             <OptionalFields
@@ -19,11 +19,11 @@ function InterviewReflection({ value, onChange, errors = {} }) {
                 hasError={Boolean(errors.caution || errors.adviceToJuniors)}
             >
                 <FormField label="注意点" error={errors.caution}>
-                    <TextArea value={value.caution} onChange={fromEvent('caution')} />
+                    <MarkdownField value={value.caution} onChange={fromEvent('caution')} />
                 </FormField>
 
                 <FormField label="後輩へのアドバイス" error={errors.adviceToJuniors}>
-                    <TextArea
+                    <MarkdownField
                         value={value.adviceToJuniors}
                         onChange={fromEvent('adviceToJuniors')}
                     />

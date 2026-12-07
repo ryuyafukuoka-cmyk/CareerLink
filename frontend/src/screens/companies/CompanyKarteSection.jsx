@@ -7,6 +7,7 @@ import Badge from '@/components/Badge/Badge.jsx';
 import EmptyState from '@/components/EmptyState/EmptyState.jsx';
 import ErrorMessage from '@/components/ErrorMessage/ErrorMessage.jsx';
 import FormField from '@/components/FormField/FormField.jsx';
+import Markdown from '@/components/Markdown/Markdown.jsx';
 import Loading from '@/components/Loading/Loading.jsx';
 import Select from '@/components/Select/Select.jsx';
 import Tabs from '@/components/Tabs/Tabs.jsx';
@@ -112,11 +113,15 @@ function ExamView({ items, onQuickView }) {
                     <p className="company-karte__question">{item.nameFormat}</p>
                     <dl className="company-karte__exam">
                         <dt>出題内容</dt>
-                        <dd>{item.content}</dd>
+                        <dd>
+                            <Markdown>{item.content}</Markdown>
+                        </dd>
                         {item.preparation && (
                             <>
                                 <dt>対策</dt>
-                                <dd>{item.preparation}</dd>
+                                <dd>
+                                    <Markdown>{item.preparation}</Markdown>
+                                </dd>
                             </>
                         )}
                     </dl>

@@ -1,0 +1,88 @@
+.markdown-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.markdown-field__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+}
+
+.markdown-field__hint {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+}
+
+.markdown-field__modes {
+    display: inline-flex;
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+}
+
+.markdown-field__mode {
+    padding: var(--space-1) var(--space-3);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    cursor: pointer;
+    background: var(--color-surface);
+    border: 0;
+    transition:
+        background-color var(--duration-fast) var(--ease-out),
+        color var(--duration-fast) var(--ease-out);
+}
+
+.markdown-field__mode + .markdown-field__mode {
+    border-left: var(--border-width) solid var(--color-border-strong);
+}
+
+.markdown-field__mode[aria-pressed='true'] {
+    color: var(--color-primary);
+    background: var(--color-primary-soft);
+}
+
+.markdown-field__mode:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -2px;
+}
+
+/* .form-control sets display:block, which would beat the hidden attribute. */
+.markdown-field textarea[hidden] {
+    display: none;
+}
+
+.markdown-field__preview {
+    min-height: 6rem;
+    padding: var(--space-2) var(--space-3);
+    background: var(--color-surface);
+    border: var(--border-width) dashed var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    animation: markdown-field-in var(--duration-base) var(--ease-out) backwards;
+}
+
+.markdown-field__empty {
+    margin: 0;
+    color: var(--color-text-muted);
+}
+
+@keyframes markdown-field-in {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .markdown-field__preview {
+        animation-duration: 1ms;
+    }
+
+    .markdown-field__mode {
+        transition: none;
+    }
+}

@@ -12,7 +12,15 @@ export function useClickOutside(ref, handler, enabled = true) {
     useEffect(() => {
         if (!enabled) return undefined;
         function handlePointerDown(event) {
-            if (ref.current && !ref.current.contains(event.target)) handlerRef.current(event);
+            const element = ref.current;
+            if (!element) return;
+            // composedPath() still lists the element when the clicked node was replaced during a
+            // re-render (a node removed from the page is not "contained" any more).
+            const inside = event.composedPath
+                ? event.composedPath().includes(element)
+                : element.contains(event.target);
+            // A target that is no longer in the page is not an outside click.
+            if (!inside && document.contains(event.target)) handlerRef.current(event);
         }
         document.addEventListener('pointerdown', handlePointerDown);
         return () => document.removeEventListener('pointerdown', handlePointerDown);
