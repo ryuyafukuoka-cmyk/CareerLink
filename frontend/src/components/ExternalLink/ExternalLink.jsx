@@ -27,6 +27,9 @@ function ExternalLink({ href, children, className }) {
     const viewRef = useRef(null);
     const textRef = useRef(null);
     const hoverTimerRef = useRef(null);
+    // After the link was opened the link keeps keyboard focus. Coming back to this tab restores
+    // that focus, which must not bring the hint back while the pointer is elsewhere.
+    const openedRef = useRef(false);
 
     const [tipOpen, setTipOpen] = useState(false);
     const tip = usePresence(tipOpen, 140);
@@ -40,6 +43,21 @@ function ExternalLink({ href, children, className }) {
 
     // Never leave a timer running after unmount.
     useEffect(() => () => clearTimeout(hoverTimerRef.current), []);
+
+    // The hint belongs to the pointer / focus on this page. When the tab or window loses focus
+    // (for example the site just opened in a new tab) it must not stay behind.
+    useEffect(() => {
+        if (!tipOpen) return undefined;
+        function hideIfAway() {
+            if (document.visibilityState === 'hidden' || !document.hasFocus()) hideTip();
+        }
+        window.addEventListener('blur', hideTip);
+        document.addEventListener('visibilitychange', hideIfAway);
+        return () => {
+            window.removeEventListener('blur', hideTip);
+            document.removeEventListener('visibilitychange', hideIfAway);
+        };
+    }, [tipOpen]);
 
     // Hint: if the URL is wider than the hint, slide it back and forth.
     // Written straight to the DOM (no state) so it never causes another render.
@@ -76,6 +94,7 @@ function ExternalLink({ href, children, className }) {
     if (!isHttpUrl(href)) return <span>{children ?? href}</span>;
 
     function showTip(wait) {
+        if (openedRef.current) return;
         clearTimeout(hoverTimerRef.current);
         hoverTimerRef.current = setTimeout(() => setTipOpen(true), wait);
     }
@@ -89,11 +108,28 @@ function ExternalLink({ href, children, className }) {
                 rel="noopener noreferrer"
                 className={classNames('text-link', className)}
                 aria-describedby={tip.mounted ? tipId : undefined}
-                onMouseEnter={() => showTip(HOVER_DELAY_MS)}
-                onMouseLeave={hideTip}
+                onMouseEnter={() => {
+                    // The pointer really is on the link again: hover shows the hint as usual.
+                    openedRef.current = false;
+                    showTip(HOVER_DELAY_MS);
+                }}
+                onMouseLeave={() => {
+                    openedRef.current = false;
+                    hideTip();
+                }}
                 onFocus={() => showTip(0)}
-                onBlur={hideTip}
-                onClick={hideTip}
+                onBlur={() => {
+                    openedRef.current = false;
+                    hideTip();
+                }}
+                onClick={() => {
+                    openedRef.current = true;
+                    hideTip();
+                }}
+                onAuxClick={() => {
+                    openedRef.current = true;
+                    hideTip();
+                }}
                 onContextMenu={onContextMenu}
                 onKeyDown={(event) => {
                     if (event.key === 'Escape' && tipOpen) {

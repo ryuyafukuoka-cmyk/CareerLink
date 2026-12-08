@@ -55,8 +55,26 @@
     overflow-y: auto;
 }
 
-.region-select__group + .region-select__group {
+.region-select__group + .region-select__group,
+.region-select__group + .region-select__prefectures {
     margin-top: var(--space-3);
+}
+
+/* Prefectures are split by region (東北, 関東, ...): a small heading and a line above each block. */
+.region-select__prefectures > .region-select__legend {
+    margin-bottom: var(--space-2);
+}
+
+.region-select__group[data-sub] {
+    margin-top: var(--space-2);
+    padding-top: var(--space-2);
+    border-top: var(--border-width) solid var(--color-border);
+}
+
+.region-select__group[data-sub] .region-select__legend {
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-muted);
 }
 
 .region-select__legend {

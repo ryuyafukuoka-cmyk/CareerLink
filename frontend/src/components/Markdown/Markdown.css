@@ -27,21 +27,25 @@
 .markdown h4,
 .markdown h5,
 .markdown h6 {
-    margin: var(--space-4) 0 var(--space-2);
-    line-height: 1.4;
+    margin: var(--space-5) 0 var(--space-2);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.35;
 }
 
 .markdown h3 {
-    font-size: var(--font-size-lg);
+    font-size: var(--font-size-2xl);
 }
 
 .markdown h4 {
-    font-size: var(--font-size-md);
+    font-size: var(--font-size-xl);
 }
 
-.markdown h5,
+.markdown h5 {
+    font-size: var(--font-size-lg);
+}
+
 .markdown h6 {
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-md);
 }
 
 .markdown ul,

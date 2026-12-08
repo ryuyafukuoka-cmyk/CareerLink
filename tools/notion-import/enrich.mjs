@@ -9,6 +9,8 @@
 //   node tools/notion-import/enrich.mjs --model <モデル名> --in tools/notion-import/data/json --out tools/notion-import/data/json-filled
 // オプション:
 //   --no-company        企業情報を調べない（応募日だけ埋める。APIキー・モデル不要）
+//   --companies <file>  GeminiのWeb画面で調べた結果（list-companies.mjs の出力に対する {"companies":[...]}）を使う。
+//                       APIキー・モデル不要。一覧にない企業は調べずに「要確認」へ回す。
 //   --fields name,url,kana,prefectures   埋める企業項目を絞る（既定: すべて）
 //   --no-search         Google検索を使わない（URLの正確さが落ちる）
 //   --no-verify         取得したURLへ実際にアクセスして確認する処理を省く
@@ -55,6 +57,7 @@ const COMPANY_SCHEMA = {
 function parseArgs(argv) {
     const args = {
         model: null,
+        companiesFile: null,
         input: null,
         output: null,
         company: true,
@@ -70,6 +73,7 @@ function parseArgs(argv) {
         if (a === '--model') args.model = argv[(i += 1)];
         else if (a === '--in') args.input = argv[(i += 1)];
         else if (a === '--out') args.output = argv[(i += 1)];
+        else if (a === '--companies') args.companiesFile = argv[(i += 1)];
         else if (a === '--no-company') args.company = false;
         else if (a === '--no-search') args.search = false;
         else if (a === '--no-verify') args.verify = false;
@@ -91,7 +95,9 @@ function parseArgs(argv) {
     if (!args.input || !args.output) {
         throw new Error('Usage: enrich.mjs [--model <name>] --in <dir> --out <dir> [--no-company]');
     }
-    if (args.company && !args.model) throw new Error('--model が必要（企業情報を調べない場合は --no-company）');
+    if (args.company && !args.model && !args.companiesFile) {
+        throw new Error('--model が必要（企業情報を調べない場合は --no-company、結果ファイルを使う場合は --companies）');
+    }
     return args;
 }
 
@@ -298,7 +304,8 @@ function applyCompany(group, info, fields, report) {
         const newKey = normalizeName(info.nameOfficial);
         if (newKey !== oldKey) {
             // 別の会社名への置き換えは受け付けない（入力の企業名を含む形だけ）
-            if (newKey.includes(oldKey)) {
+            // 人が確認済みの一覧（--companies）から来た名前は、略称や表記ゆれ（例: (株)ユニシス）を正式名称へ直すため許可する。
+            if (info.supplied || newKey.includes(oldKey)) {
                 for (const e of group.entries) {
                     const from = e.company.nameOfficial;
                     e.company.aliases = [...new Set([...(e.company.aliases ?? []), from])];
@@ -364,11 +371,34 @@ function applyCompany(group, info, fields, report) {
     }
 }
 
+// GeminiのWeb画面で得た {"companies":[{input, ...}]} をキャッシュへ取り込む（input の正規化名がキー）。
+async function seedCacheFromFile(file, cache, args, cachePath) {
+    const json = JSON.parse(await readFile(file, 'utf8'));
+    const list = Array.isArray(json) ? json : json.companies;
+    if (!Array.isArray(list)) throw new Error(`${file}: companies 配列が見つからない`);
+    let n = 0;
+    for (const raw of list) {
+        const input = trimOrNull(raw?.input);
+        if (!input) continue;
+        cache[normalizeName(input)] = {
+            ...(await sanitizeCompany(raw, args.verify)),
+            supplied: true,
+            sources: [],
+        };
+        n += 1;
+    }
+    writeFileSync(cachePath, JSON.stringify(cache, null, 2) + '\n', 'utf8');
+    console.log(`loaded ${n} companies from ${file}`);
+}
+
 async function enrichCompanies(items, args, report, cachePath) {
     const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) throw new Error('Set GEMINI_API_KEY（企業情報を調べない場合は --no-company）');
+    if (!apiKey && !args.companiesFile) {
+        throw new Error('Set GEMINI_API_KEY（企業情報を調べない場合は --no-company）');
+    }
     const systemPrompt = await readFile(path.join(here, 'company-prompt.md'), 'utf8');
     const cache = existsSync(cachePath) ? JSON.parse(readFileSync(cachePath, 'utf8')) : {};
+    if (args.companiesFile) await seedCacheFromFile(args.companiesFile, cache, args, cachePath);
 
     let nextAt = 0;
     const gap = 60000 / args.rpm;
@@ -386,7 +416,12 @@ async function enrichCompanies(items, args, report, cachePath) {
         while (next < groups.length) {
             const group = groups[next++];
             try {
-                let info = args.refresh ? null : cache[group.key];
+                let info = args.refresh && !cache[group.key]?.supplied ? null : cache[group.key];
+                if (!info && (!apiKey || !args.model)) {
+                    report.unresolved.push(`${group.name}: 結果ファイルにも無く、APIも使わないため調べなかった`);
+                    console.log(`skip ${group.name} (not in supplied list)`);
+                    continue;
+                }
                 if (!info) {
                     const { data, sources } = await askGemini({
                         apiKey,

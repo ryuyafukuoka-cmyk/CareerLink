@@ -66,6 +66,28 @@ export const AREAS = Object.freeze(
 );
 export const REGIONS = Object.freeze([...PREFECTURES, ...AREAS]);
 
+// Prefectures grouped for the region picker. The group names are the same as the hiring areas.
+// Hokkaido is listed under 東北, Okinawa under 九州. This is only for display: a group is not a value.
+const PREFECTURE_GROUP_RANGES = [
+    ['東北', 1, 7],
+    ['関東', 8, 14],
+    ['北陸・甲信越', 15, 20],
+    ['東海', 21, 24],
+    ['関西', 25, 30],
+    ['中国', 31, 35],
+    ['四国', 36, 39],
+    ['九州', 40, 47],
+];
+
+export const PREFECTURE_GROUPS = Object.freeze(
+    PREFECTURE_GROUP_RANGES.map(([name, from, to]) =>
+        Object.freeze({
+            name,
+            prefectures: Object.freeze(PREFECTURES.slice(from - 1, to)),
+        }),
+    ),
+);
+
 const REGION_NAME_BY_ID = new Map(REGIONS.map((r) => [r.id, r.name]));
 
 export function getRegionName(id) {

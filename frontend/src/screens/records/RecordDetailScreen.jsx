@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Pencil, Trash2 } from 'lucide-react';
 import { generatePath, useLocation, useMatch, useNavigate, useParams } from 'react-router-dom';
-import { ACTIVITY_TYPE_LABELS, RECORD_STATUSES, ROLES } from '@shared/definitions';
+import { RECORD_STATUSES, ROLES } from '@shared/definitions';
 import { deleteActivityRecord, getDeleteConfirmInfo, getRecordDetail } from '@/api/records.js';
 import { useAuth } from '@/auth/useAuth.js';
 import { usePageTitle } from '@/components/AppLayout/BreadcrumbContext.js';
-import Badge from '@/components/Badge/Badge.jsx';
+import ActivityTypeBadges from './ActivityTypeBadges.jsx';
 import Button from '@/components/Button/Button.jsx';
 import ConfirmDialog from '@/components/ConfirmDialog/ConfirmDialog.jsx';
 import EmptyState from '@/components/EmptyState/EmptyState.jsx';
@@ -117,11 +117,10 @@ function RecordDetailScreen() {
                     <div className="record-hero__title">
                         <p className="record-hero__tags">
                             {isDraft && <StatusMark status={record.status} size="sm" />}
-                            {record.activityTypes.map((type) => (
-                                <Badge key={type} size="sm" tone="primary">
-                                    {ACTIVITY_TYPE_LABELS[type]}
-                                </Badge>
-                            ))}
+                            <ActivityTypeBadges
+                                activityTypes={record.activityTypes}
+                                sections={record.sections}
+                            />
                         </p>
                         <h1>
                             <TextLink

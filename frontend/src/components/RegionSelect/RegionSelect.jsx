@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown } from 'lucide-react';
-import { AREAS, PREFECTURES, getRegionName } from '@shared/definitions';
+import { AREAS, PREFECTURE_GROUPS, getRegionName } from '@shared/definitions';
 import Checkbox from '@/components/Checkbox/Checkbox.jsx';
 import { useFormField } from '@/components/FormField/useFormField.js';
 import { useAnchoredPosition } from '@/hooks/useAnchoredPosition.js';
@@ -80,9 +80,15 @@ function RegionSelect({ value, onChange, disabled = false, className }) {
         triggerRef.current?.focus();
     }
 
-    function renderGroup(title, regions, titleId) {
+    function renderGroup(title, regions, titleId, sub = false) {
         return (
-            <div className="region-select__group" role="group" aria-labelledby={titleId}>
+            <div
+                key={titleId}
+                className="region-select__group"
+                data-sub={sub || undefined}
+                role="group"
+                aria-labelledby={titleId}
+            >
                 <span id={titleId} className="region-select__legend">
                     {title}
                 </span>
@@ -160,7 +166,17 @@ function RegionSelect({ value, onChange, disabled = false, className }) {
                     >
                         <div className="region-select__body">
                             {renderGroup('エリア採用', AREAS, 'region-select-areas')}
-                            {renderGroup('都道府県', PREFECTURES, 'region-select-prefectures')}
+                            <div className="region-select__prefectures">
+                                <span className="region-select__legend">都道府県</span>
+                                {PREFECTURE_GROUPS.map((group, index) =>
+                                    renderGroup(
+                                        group.name,
+                                        group.prefectures,
+                                        `region-select-prefectures-${index}`,
+                                        true,
+                                    ),
+                                )}
+                            </div>
                         </div>
                         <div className="region-select__footer">
                             <button

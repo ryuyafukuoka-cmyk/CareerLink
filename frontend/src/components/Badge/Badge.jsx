@@ -4,10 +4,19 @@ import './Badge.css';
 
 // Small label for a role, a status or a count.
 // tone: neutral | primary | info | success | warning | danger. size: sm | md.
+// subtle: a lighter, dashed variant of the same tone (for a custom tag that sits next to a normal one).
 // Selection stages and draft/completed use StatusMark; Badge is for everything else.
-function Badge({ tone = 'neutral', size = 'md', children, className }) {
+function Badge({ tone = 'neutral', size = 'md', subtle = false, children, className }) {
     return (
-        <span className={classNames('badge', `badge--${tone}`, `badge--${size}`, className)}>
+        <span
+            className={classNames(
+                'badge',
+                `badge--${tone}`,
+                `badge--${size}`,
+                subtle && 'badge--subtle',
+                className,
+            )}
+        >
             {children}
         </span>
     );

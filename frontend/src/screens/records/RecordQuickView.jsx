@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { generatePath } from 'react-router-dom';
-import { ACTIVITY_TYPE_LABELS, RECORD_STATUSES } from '@shared/definitions';
+import { RECORD_STATUSES } from '@shared/definitions';
 import { getRecordDetail } from '@/api/records.js';
-import Badge from '@/components/Badge/Badge.jsx';
+import ActivityTypeBadges from './ActivityTypeBadges.jsx';
 import Button from '@/components/Button/Button.jsx';
 import Drawer from '@/components/Drawer/Drawer.jsx';
 import EmptyState from '@/components/EmptyState/EmptyState.jsx';
@@ -90,11 +90,10 @@ function RecordQuickView({ overlay }) {
                         {record.status === RECORD_STATUSES.DRAFT && (
                             <StatusMark status={record.status} size="sm" />
                         )}
-                        {record.activityTypes.map((type) => (
-                            <Badge key={type} size="sm" tone="primary">
-                                {ACTIVITY_TYPE_LABELS[type]}
-                            </Badge>
-                        ))}
+                        <ActivityTypeBadges
+                            activityTypes={record.activityTypes}
+                            sections={record.sections}
+                        />
                     </p>
                     <dl className="record-quick__facts">
                         <div>

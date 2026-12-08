@@ -131,6 +131,12 @@
     margin-bottom: 0;
 }
 
+/* A line between the items of a section (not above the first one). */
+.record-view__fields dt:not(:first-child) {
+    padding-top: var(--space-4);
+    border-top: var(--border-width) solid var(--color-border);
+}
+
 /* Questions are numbered: they are in the order they were asked. */
 .record-view__questions {
     display: flex;

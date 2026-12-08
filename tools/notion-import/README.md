@@ -35,6 +35,14 @@ Notion markdown → (Gemini) → JSON → (importer) → local MariaDB VM. Never
 
     No API? `node tools/notion-import/list-companies.mjs` writes `data/company-list.txt`: the rules plus a de-duplicated company list, ready to paste into the Gemini web UI (no student names or interview content in it).
 
+    Pasted the result of `company-list.txt` into the Gemini web UI? Save its JSON (`{"companies":[...]}`) as `data/company-results.json` and run (no API key, no `--model`):
+
+    ```powershell
+    node tools/notion-import/enrich.mjs --companies tools/notion-import/data/company-results.json --in tools/notion-import/data/json --out tools/notion-import/data/json-filled
+    ```
+
+    Results are matched by `input` (normalized name) and cached in `data/company-cache.json`. Because the list was reviewed by a human, a new official name is accepted even if it doesn't contain the original (e.g. `(株)ユニシス` → `株式会社ユニシス`); the original is kept as an alias. Entries with `confident: false` and companies missing from the list are left unchanged and listed under 要確認 in `data/enrich-report.md`. Add `--no-verify` to skip the website reachability check.
+
     Then use `data/json-filled` in the next steps instead of `data/json`.
 
 4. Look at a few JSON files by hand, then dry run (everything is rolled back):

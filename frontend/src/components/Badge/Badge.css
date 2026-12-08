@@ -47,3 +47,10 @@
     --badge-color: var(--color-danger);
     --badge-soft: var(--color-danger-soft);
 }
+
+/* Lighter, dashed: a custom tag (for example the activity name of その他) beside a normal tag. */
+.badge--subtle {
+    background: color-mix(in srgb, var(--badge-color) 5%, var(--color-surface));
+    border-style: dashed;
+    border-color: color-mix(in srgb, var(--badge-color) 55%, transparent);
+}
