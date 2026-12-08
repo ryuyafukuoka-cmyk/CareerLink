@@ -22,6 +22,8 @@ import { useOverlay, useOverlayResult } from '@/hooks/useOverlay.js';
 import { useRouteNotice } from '@/hooks/useRouteNotice.js';
 import { PATHS } from '@/routes/paths.js';
 import CompanyFormDialog from './CompanyFormDialog.jsx';
+import CompanyQuickView from './CompanyQuickView.jsx';
+import QuickViewButton from '../records/QuickViewButton.jsx';
 import './CompanyListScreen.css';
 
 const splitRegions = (text) => (text ? text.split(',').filter(Boolean) : []);
@@ -58,6 +60,8 @@ function CompanyListScreen() {
     }, [keyword, regionsText, page, requestKey]);
 
     useRouteNotice(); // e.g. S-103 after a company was deleted
+
+    const quickView = useOverlay('companyQuickView');
 
     // SC-04-03 (create) opens over this list.
     const createForm = useOverlay('companyCreate');
@@ -231,6 +235,14 @@ function CompanyListScreen() {
                                         <span className="company-list__no-site">サイトなし</span>
                                     )}
                                 </div>
+                                <span className="company-list__peek">
+                                    <QuickViewButton
+                                        label={`${company.nameOfficial}をクイックビューで開く`}
+                                        onClick={() =>
+                                            quickView.open({ companyId: company.companyId })
+                                        }
+                                    />
+                                </span>
                             </li>
                         ))}
                     </ul>
@@ -244,6 +256,7 @@ function CompanyListScreen() {
             )}
 
             <CompanyFormDialog overlay={createForm} />
+            <CompanyQuickView overlay={quickView} />
         </main>
     );
 }

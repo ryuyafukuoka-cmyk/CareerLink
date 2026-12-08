@@ -3,7 +3,7 @@
  * Import AFTER tokens.css so these values win. Change a theme's look here, not in components.
  *
  * Contrast notes (checked): light primary #016533 with white text = 7.2:1;
- * dark primary #48fea3 with dark text = 15:1. Raw --primary / --accent stay available for decoration.
+ * dark primary #6edba3 with dark text = 9.8:1. Raw --primary / --accent stay available for decoration.
  * --color-text-inverse = "text on a strong fill" (primary and danger buttons), so it flips in dark mode.
  */
 :root,
@@ -46,35 +46,37 @@
 [data-theme='dark'] {
     color-scheme: dark;
 
-    --color-primary: var(--primary);
-    --color-primary-hover: var(--primary-700);
-    --color-primary-active: var(--primary-800);
-    --color-primary-soft: color-mix(in srgb, var(--primary) 16%, var(--text-100));
+    /* Soft dark: gray-green surfaces instead of near black, and dimmed text and accents. */
 
-    --color-danger: #ff6b66;
-    --color-danger-hover: #ff8a85;
-    --color-danger-soft: color-mix(in srgb, #ff6b66 18%, var(--text-100));
-    --color-success: #6fd679;
-    --color-success-soft: color-mix(in srgb, #6fd679 16%, var(--text-100));
-    --color-warning: #f2b552;
-    --color-warning-soft: color-mix(in srgb, #f2b552 16%, var(--text-100));
-    --color-info: #62c8ee;
-    --color-info-soft: color-mix(in srgb, #62c8ee 16%, var(--text-100));
+    --color-primary: #6edba3;
+    --color-primary-hover: #8ae3b6;
+    --color-primary-active: #a6eac9;
+    --color-primary-soft: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface));
 
-    --color-text: var(--text);
-    --color-text-muted: var(--text-600);
-    --color-text-inverse: var(--text-50);
-    --color-bg: var(--background);
-    --color-surface: var(--text-100);
-    --color-surface-alt: color-mix(in srgb, var(--text-100) 70%, var(--text-200));
-    --color-border: color-mix(in srgb, var(--text) 14%, var(--text-100));
-    --color-border-strong: color-mix(in srgb, var(--text) 34%, var(--text-100));
-    --color-disabled-bg: var(--text-200);
-    --color-disabled-text: var(--text-400);
-    --color-focus: var(--primary);
-    --color-overlay: rgba(0, 0, 0, 0.65);
+    --color-danger: #f28b87;
+    --color-danger-hover: #f6a5a2;
+    --color-danger-soft: color-mix(in srgb, var(--color-danger) 15%, var(--color-surface));
+    --color-success: #85d18d;
+    --color-success-soft: color-mix(in srgb, var(--color-success) 14%, var(--color-surface));
+    --color-warning: #e8b96b;
+    --color-warning-soft: color-mix(in srgb, var(--color-warning) 14%, var(--color-surface));
+    --color-info: #7cc4e0;
+    --color-info-soft: color-mix(in srgb, var(--color-info) 14%, var(--color-surface));
 
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
-    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.55);
-    --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.65);
+    --color-text: #d8e0dc;
+    --color-text-muted: #9fb0a7;
+    --color-text-inverse: #14211a;
+    --color-bg: #1b211e;
+    --color-surface: #242c28;
+    --color-surface-alt: #2c3631;
+    --color-border: #38443e;
+    --color-border-strong: #5a6a62;
+    --color-disabled-bg: #303a35;
+    --color-disabled-text: #6f8078;
+    --color-focus: var(--color-primary);
+    --color-overlay: rgba(8, 12, 10, 0.6);
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.35);
+    --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.45);
 }

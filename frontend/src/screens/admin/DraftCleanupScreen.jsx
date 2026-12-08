@@ -12,6 +12,7 @@ import { listUsers } from '@/api/users.js';
 import AnimatedNumber from '@/components/AnimatedNumber/AnimatedNumber.jsx';
 import Button from '@/components/Button/Button.jsx';
 import ConfirmDialog from '@/components/ConfirmDialog/ConfirmDialog.jsx';
+import Badge from '@/components/Badge/Badge.jsx';
 import EmptyState from '@/components/EmptyState/EmptyState.jsx';
 import ErrorMessage from '@/components/ErrorMessage/ErrorMessage.jsx';
 import FormField from '@/components/FormField/FormField.jsx';
@@ -149,6 +150,14 @@ function DraftCleanupScreen() {
                                 </span>
                                 <span className="admin-screen__cell">
                                     {typeText(draft.activityTypes)}
+                                    {draft.otherActivityName && (
+                                        <>
+                                            {' '}
+                                            <Badge size="sm" subtle>
+                                                {draft.otherActivityName}
+                                            </Badge>
+                                        </>
+                                    )}
                                 </span>
                                 <span className="admin-screen__cell">
                                     {draft.conductedOn ?? '未設定'}

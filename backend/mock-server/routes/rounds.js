@@ -184,6 +184,7 @@ function roundsRoutes(store) {
                 recordId: r.recordId,
                 companyName,
                 activityTypes: r.activityTypes,
+                otherActivityName: r.sections?.other?.activityName || null,
                 conductedOn: r.conductedOn ?? null,
                 updatedAt: lastEdited(r.recordId),
                 status: r.status,

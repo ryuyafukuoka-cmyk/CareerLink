@@ -322,3 +322,10 @@
 .record-search__detail .form-field {
     margin-bottom: 0;
 }
+
+/* One type, plus the activity name tag of その他. */
+.record-search__type {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+}

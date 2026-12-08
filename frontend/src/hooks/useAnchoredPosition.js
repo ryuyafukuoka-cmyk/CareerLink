@@ -8,8 +8,8 @@ const GAP = 4;
 // It opens below the anchor, flips above when there is more room there, and stays inside the
 // viewport. Position is written straight to the element (no state), and kept in sync on
 // scroll, resize and when the panel changes size (for example a 6-week month).
-// active: true while the panel is mounted.
-export function useAnchoredPosition(anchorRef, floatingRef, active) {
+// active: true while the panel is mounted. matchWidth: make the panel as wide as the anchor.
+export function useAnchoredPosition(anchorRef, floatingRef, active, { matchWidth = false } = {}) {
     useLayoutEffect(() => {
         if (!active) return undefined;
         const anchor = anchorRef.current;
@@ -18,6 +18,7 @@ export function useAnchoredPosition(anchorRef, floatingRef, active) {
 
         function place() {
             const a = anchor.getBoundingClientRect();
+            if (matchWidth) floating.style.width = `${a.width}px`; // before measuring
             const width = floating.offsetWidth;
             const height = floating.offsetHeight;
             const viewWidth = document.documentElement.clientWidth;
@@ -46,5 +47,5 @@ export function useAnchoredPosition(anchorRef, floatingRef, active) {
             window.removeEventListener('scroll', place, true);
             observer?.disconnect();
         };
-    }, [active, anchorRef, floatingRef]);
+    }, [active, anchorRef, floatingRef, matchWidth]);
 }

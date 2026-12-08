@@ -1,12 +1,8 @@
 // 企業別カルテ（K-01〜K-03）のSQLをまとめる。完了済みの活動記録だけを読み取り、選考段階・備考や他の学生の下書きは取得しない。
 const { query } = require('../db/pool');
-const {
-    ACTIVITY_TYPE_BY_ID,
-    ACTIVITY_TYPE_ID_BY_VALUE,
-    QUESTION_CATEGORY_BY_ID,
-} = require('../common/constants');
+const { ACTIVITY_TYPE_ID_BY_VALUE, QUESTION_CATEGORY_BY_ID } = require('../common/constants');
 const { fromDbDate } = require('../common/dateUtil');
-const { parseFollowUps } = require('./recordRepository');
+const { parseFollowUps, loadTypeSummaries } = require('./recordRepository');
 
 const FROM = `
     FROM activities a
@@ -46,24 +42,18 @@ async function listRecords(companyId, filter, executor) {
         executor,
     );
     if (rows.length === 0) return [];
-    const types = await query(
-        `SELECT activity_id AS activityId, activity_type_id AS typeId
-         FROM activity_details WHERE activity_id IN (?) ORDER BY activity_type_id ASC`,
-        [rows.map((r) => r.id)],
+    const byActivity = await loadTypeSummaries(
+        rows.map((r) => r.id),
         executor,
     );
-    const byActivity = new Map();
-    for (const { activityId, typeId } of types) {
-        if (!byActivity.has(activityId)) byActivity.set(activityId, []);
-        byActivity.get(activityId).push(ACTIVITY_TYPE_BY_ID[typeId]);
-    }
     return rows.map((r) => ({
         recordId: String(r.id),
         conductedOn: fromDbDate(r.conductedOn),
         graduationYear: Number(r.graduationYear),
         ownerUserId: String(r.ownerId),
         ownerName: r.ownerName,
-        activityTypes: byActivity.get(r.id) ?? [],
+        activityTypes: byActivity.get(r.id)?.activityTypes ?? [],
+        otherActivityName: byActivity.get(r.id)?.otherActivityName ?? null,
     }));
 }
 

@@ -1,9 +1,10 @@
 // 活動記録検索（S-01・S-03）のSQLをまとめる。対象は完了済みの活動記録のみ。
 // 値はパラメーターとして渡し、入力に含まれる LIKE のワイルドカードはエスケープする。
 const { query } = require('../db/pool');
-const { ACTIVITY_TYPE_BY_ID, ACTIVITY_TYPE_ID_BY_VALUE } = require('../common/constants');
+const { ACTIVITY_TYPE_ID_BY_VALUE } = require('../common/constants');
 const { fromDbDate } = require('../common/dateUtil');
 const { containsWord } = require('../common/wordMatch');
+const { loadTypeSummaries } = require('./recordRepository');
 
 const FROM = `
     FROM activities a
@@ -112,22 +113,16 @@ async function loadSearchTexts(activityIds, executor) {
 // 各行を RecordSearchItem に変換する。一覧には概要だけを含め、抜粋・氏名・選考情報は含めない。
 async function toItems(rows, executor) {
     if (rows.length === 0) return [];
-    const types = await query(
-        `SELECT activity_id AS activityId, activity_type_id AS typeId
-         FROM activity_details WHERE activity_id IN (?) ORDER BY activity_type_id ASC`,
-        [rows.map((r) => r.id)],
+    const byActivity = await loadTypeSummaries(
+        rows.map((r) => r.id),
         executor,
     );
-    const byActivity = new Map();
-    for (const { activityId, typeId } of types) {
-        if (!byActivity.has(activityId)) byActivity.set(activityId, []);
-        byActivity.get(activityId).push(ACTIVITY_TYPE_BY_ID[typeId]);
-    }
     return rows.map((r) => ({
         recordId: String(r.id),
         companyId: String(r.companyId),
         companyName: r.companyName,
-        activityTypes: byActivity.get(r.id) ?? [],
+        activityTypes: byActivity.get(r.id)?.activityTypes ?? [],
+        otherActivityName: byActivity.get(r.id)?.otherActivityName ?? null,
         conductedOn: fromDbDate(r.conductedOn),
         graduationYear: r.graduationYear === null ? null : Number(r.graduationYear),
     }));

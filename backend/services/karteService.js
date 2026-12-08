@@ -27,6 +27,7 @@ async function getCompanyKarte(actor, companyIdParam, query) {
             recordId: r.recordId,
             conductedOn: r.conductedOn,
             activityTypes: r.activityTypes,
+            otherActivityName: r.otherActivityName,
             posterName: canViewPosterName(actor, r.ownerUserId) ? r.ownerName : null,
         });
     }

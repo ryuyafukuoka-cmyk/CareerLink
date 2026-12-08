@@ -38,15 +38,19 @@
     outline: 2px solid var(--color-focus);
 }
 
-.combobox__list {
-    top: calc(100% + var(--space-1));
-    right: 0;
-    left: 0;
+/* Floats over the page (fixed, drawn in the dialog layer or body), so a scrolling dialog body
+   never cuts it off. top / left / width are set by useAnchoredPosition. */
+.popover.combobox__list {
+    position: fixed;
     max-height: 15rem;
     margin: 0;
     padding: var(--space-1);
     overflow-y: auto;
     list-style: none;
+}
+
+.popover.combobox__list[data-placement='top'] {
+    transform-origin: bottom;
 }
 
 .combobox__option {

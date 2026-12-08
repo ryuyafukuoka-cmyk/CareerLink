@@ -4,7 +4,7 @@ import { generatePath, useLocation, useSearchParams } from 'react-router-dom';
 import { ACTIVITY_TYPE_LABELS, getRegionName } from '@shared/definitions';
 import { searchActivityRecords } from '@/api/search.js';
 import AnimatedNumber from '@/components/AnimatedNumber/AnimatedNumber.jsx';
-import Badge from '@/components/Badge/Badge.jsx';
+import ActivityTypeBadges from '../records/ActivityTypeBadges.jsx';
 import EmptyState from '@/components/EmptyState/EmptyState.jsx';
 import ErrorMessage from '@/components/ErrorMessage/ErrorMessage.jsx';
 import Loading from '@/components/Loading/Loading.jsx';
@@ -162,10 +162,11 @@ function RecordSearchResultScreen() {
                                 </TextLink>
                                 <ul className="record-search__types" aria-label="活動種別">
                                     {item.activityTypes.map((type) => (
-                                        <li key={type}>
-                                            <Badge size="sm" tone="primary">
-                                                {ACTIVITY_TYPE_LABELS[type]}
-                                            </Badge>
+                                        <li key={type} className="record-search__type">
+                                            <ActivityTypeBadges
+                                                activityTypes={[type]}
+                                                otherActivityName={item.otherActivityName}
+                                            />
                                         </li>
                                     ))}
                                 </ul>

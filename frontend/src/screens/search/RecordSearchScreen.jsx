@@ -19,7 +19,7 @@ import {
 import { listCompanyOptions } from '@/api/companies.js';
 import { listGraduationYears, searchActivityRecords } from '@/api/search.js';
 import AnimatedNumber from '@/components/AnimatedNumber/AnimatedNumber.jsx';
-import Badge from '@/components/Badge/Badge.jsx';
+import ActivityTypeBadges from '../records/ActivityTypeBadges.jsx';
 import Button from '@/components/Button/Button.jsx';
 import DatePicker from '@/components/DatePicker/DatePicker.jsx';
 import EmptyState from '@/components/EmptyState/EmptyState.jsx';
@@ -424,10 +424,11 @@ function RecordSearchScreen() {
                                 </TextLink>
                                 <ul className="record-search__types" aria-label="活動種別">
                                     {item.activityTypes.map((type) => (
-                                        <li key={type}>
-                                            <Badge size="sm" tone="primary">
-                                                {ACTIVITY_TYPE_LABELS[type]}
-                                            </Badge>
+                                        <li key={type} className="record-search__type">
+                                            <ActivityTypeBadges
+                                                activityTypes={[type]}
+                                                otherActivityName={item.otherActivityName}
+                                            />
                                         </li>
                                     ))}
                                 </ul>

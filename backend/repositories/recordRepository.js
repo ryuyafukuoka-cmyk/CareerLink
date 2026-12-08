@@ -268,6 +268,30 @@ async function insertHistory(conn, activityId, userId) {
     );
 }
 
+// 一覧用に、活動記録ごとの種別と「その他」の活動名をまとめて取得する。
+// 返り値は activity_id → { activityTypes, otherActivityName } の Map。
+async function loadTypeSummaries(activityIds, executor) {
+    const rows = await query(
+        `SELECT ad.activity_id AS activityId, ad.activity_type_id AS typeId,
+                oa.activity_name AS activityName
+         FROM activity_details ad
+         LEFT JOIN other_activities oa ON oa.activity_detail_id = ad.activity_detail_id
+         WHERE ad.activity_id IN (?) ORDER BY ad.activity_type_id ASC`,
+        [activityIds],
+        executor,
+    );
+    const byActivity = new Map();
+    for (const { activityId, typeId, activityName } of rows) {
+        if (!byActivity.has(activityId)) {
+            byActivity.set(activityId, { activityTypes: [], otherActivityName: null });
+        }
+        const entry = byActivity.get(activityId);
+        entry.activityTypes.push(ACTIVITY_TYPE_BY_ID[typeId]);
+        if (activityName) entry.otherActivityName = activityName;
+    }
+    return byActivity;
+}
+
 // 任意の ownerId と status（draft または completed）で絞り込み、ActivityRecordSummary の配列を返す。
 // 下書きを更新日時の降順で先に並べ、その後に完了済み記録を実施日の降順で並べる。
 async function listSummaries({ ownerId, status } = {}, executor) {
@@ -298,21 +322,15 @@ async function listSummaries({ ownerId, status } = {}, executor) {
         executor,
     );
     if (rows.length === 0) return [];
-    const types = await query(
-        `SELECT activity_id AS activityId, activity_type_id AS typeId
-         FROM activity_details WHERE activity_id IN (?) ORDER BY activity_type_id ASC`,
-        [rows.map((r) => r.id)],
+    const byActivity = await loadTypeSummaries(
+        rows.map((r) => r.id),
         executor,
     );
-    const byActivity = new Map();
-    for (const { activityId, typeId } of types) {
-        if (!byActivity.has(activityId)) byActivity.set(activityId, []);
-        byActivity.get(activityId).push(ACTIVITY_TYPE_BY_ID[typeId]);
-    }
     return rows.map((r) => ({
         recordId: String(r.id),
         companyName: r.companyName,
-        activityTypes: byActivity.get(r.id) ?? [],
+        activityTypes: byActivity.get(r.id)?.activityTypes ?? [],
+        otherActivityName: byActivity.get(r.id)?.otherActivityName ?? null,
         conductedOn: fromDbDate(r.conductedOn),
         updatedAt: fromDbDateTime(r.updatedAt),
         status: RECORD_STATUS_BY_VALUE[r.status],
@@ -364,6 +382,7 @@ module.exports = {
     replaceContent,
     deleteWithChildren,
     insertHistory,
+    loadTypeSummaries,
     listSummaries,
     findDetailExtras,
 };

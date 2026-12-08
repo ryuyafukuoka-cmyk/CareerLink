@@ -100,7 +100,7 @@
 .company-list__item {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) 8.5rem;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) 8.5rem auto;
     gap: var(--space-4);
     align-items: center;
     padding: var(--space-4) var(--space-5);
@@ -182,6 +182,13 @@
     align-items: center;
 }
 
+/* Above the row-wide link. */
+.company-list__peek {
+    position: relative;
+    z-index: 1;
+    justify-self: end;
+}
+
 .company-list__no-site {
     color: var(--color-text-muted);
 }
@@ -196,7 +203,8 @@
         gap: var(--space-2);
     }
 
-    .company-list__site {
+    .company-list__site,
+    .company-list__peek {
         justify-self: start;
     }
 }

@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { generatePath, useNavigate, useSearchParams } from 'react-router-dom';
-import { ACTIVITY_TYPE_LABELS, RECORD_STATUSES, ROLES } from '@shared/definitions';
+import { RECORD_STATUSES, ROLES } from '@shared/definitions';
 import { listDrafts, listMyActivityRecords } from '@/api/records.js';
 import { listUsers } from '@/api/users.js';
 import { useAuth } from '@/auth/useAuth.js';
 import Badge from '@/components/Badge/Badge.jsx';
+import ActivityTypeBadges from './ActivityTypeBadges.jsx';
 import Button from '@/components/Button/Button.jsx';
 import EmptyState from '@/components/EmptyState/EmptyState.jsx';
 import ErrorMessage from '@/components/ErrorMessage/ErrorMessage.jsx';
@@ -53,11 +54,11 @@ function RecordTable({ records, showUpdatedAt = false, canWrite, onQuickView }) 
                                 </td>
                                 <td>
                                     <span className="record-screen__types">
-                                        {record.activityTypes.map((type) => (
-                                            <Badge key={type} size="sm">
-                                                {ACTIVITY_TYPE_LABELS[type]}
-                                            </Badge>
-                                        ))}
+                                        <ActivityTypeBadges
+                                            activityTypes={record.activityTypes}
+                                            otherActivityName={record.otherActivityName}
+                                            tone="neutral"
+                                        />
                                     </span>
                                 </td>
                                 <td>{displayDate(record.conductedOn)}</td>

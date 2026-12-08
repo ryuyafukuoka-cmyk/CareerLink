@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Pencil, Plus } from 'lucide-react';
 import { generatePath, useNavigate, useParams } from 'react-router-dom';
-import { ACTIVITY_TYPE_LABELS, ROLES } from '@shared/definitions';
+import { ROLES } from '@shared/definitions';
 import { getCompany } from '@/api/companies.js';
 import { getApplicationRound, listRoundHistory, listRoundRecords } from '@/api/rounds.js';
 import { listUsers } from '@/api/users.js';
 import { useAuth } from '@/auth/useAuth.js';
 import { usePageTitle } from '@/components/AppLayout/BreadcrumbContext.js';
-import Badge from '@/components/Badge/Badge.jsx';
+import ActivityTypeBadges from '../records/ActivityTypeBadges.jsx';
 import Button from '@/components/Button/Button.jsx';
 import EmptyState from '@/components/EmptyState/EmptyState.jsx';
 import ErrorMessage from '@/components/ErrorMessage/ErrorMessage.jsx';
@@ -179,11 +179,11 @@ function ApplicationRoundDetailScreen() {
                                     onClick={() => quickView.open({ recordId: record.recordId })}
                                 />
                                 <span className="round-records__types">
-                                    {record.activityTypes.map((type) => (
-                                        <Badge key={type} size="sm">
-                                            {ACTIVITY_TYPE_LABELS[type]}
-                                        </Badge>
-                                    ))}
+                                    <ActivityTypeBadges
+                                        activityTypes={record.activityTypes}
+                                        otherActivityName={record.otherActivityName}
+                                        tone="neutral"
+                                    />
                                 </span>
                                 <StatusMark status={record.status} size="sm" />
                             </li>

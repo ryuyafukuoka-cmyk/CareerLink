@@ -1,7 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Check, ChevronDown, X } from 'lucide-react';
 import { classNames } from '@/utils/classNames.js';
 import { useFormField } from '@/components/FormField/useFormField.js';
+import { useAnchoredPosition } from '@/hooks/useAnchoredPosition.js';
 import { usePresence } from '@/hooks/usePresence.js';
 import '@/styles/popover.css';
 import './Combobox.css';
@@ -47,9 +49,11 @@ function Combobox({
     // null = not typing (show the selected label); string = what the user typed.
     const [query, setQuery] = useState(null);
     const [activeIndex, setActiveIndex] = useState(0);
+    const [layer, setLayer] = useState(null); // where the list is drawn, chosen when it opens
 
     const selected = options.find((option) => option.value === value);
     const { mounted, state } = usePresence(open);
+    useAnchoredPosition(wrapperRef, listRef, mounted && layer !== null, { matchWidth: true });
     // While the list folds away, `query` is kept so the options do not jump back to the full list.
     // The input already shows the chosen label. openList and typing set `query` again.
     const inputValue = open && query !== null ? query : (selected?.label ?? '');
@@ -67,12 +71,17 @@ function Combobox({
         setOpen(false);
     }
 
+    function showList() {
+        setLayer(wrapperRef.current.closest('.overlay') ?? document.body);
+        setOpen(true);
+    }
+
     function openList() {
         if (open) return;
         setQuery(null);
         const selectedIndex = options.findIndex((option) => option.value === value);
         setActiveIndex(Math.max(selectedIndex, 0));
-        setOpen(true);
+        showList();
     }
 
     function choose(option) {
@@ -149,7 +158,7 @@ function Combobox({
                 onChange={(event) => {
                     setQuery(event.target.value);
                     setActiveIndex(0);
-                    setOpen(true);
+                    showList();
                 }}
                 onClick={openList}
                 onKeyDown={handleKeyDown}
@@ -171,43 +180,48 @@ function Combobox({
             ) : null}
             <ChevronDown className="combobox__chevron" size={16} aria-hidden="true" />
 
-            {mounted && (
-                <ul
-                    ref={listRef}
-                    id={listId}
-                    role="listbox"
-                    data-state={state}
-                    className="popover combobox__list"
-                    // Keep focus in the input while clicking an option.
-                    onMouseDown={(event) => event.preventDefault()}
-                >
-                    {filtered.length === 0 ? (
-                        <li className="combobox__empty">{emptyText}</li>
-                    ) : (
-                        filtered.map((option, index) => (
-                            <li
-                                key={option.value}
-                                id={`${id}-opt-${index}`}
-                                role="option"
-                                aria-selected={option.value === value}
-                                aria-disabled={option.disabled || undefined}
-                                style={{ '--i': index }}
-                                className={classNames(
-                                    'popover__item',
-                                    'combobox__option',
-                                    index === active && 'combobox__option--active',
-                                    option.disabled && 'combobox__option--disabled',
-                                )}
-                                onMouseMove={() => !option.disabled && setActiveIndex(index)}
-                                onClick={() => choose(option)}
-                            >
-                                <span>{option.label}</span>
-                                {option.value === value && <Check size={16} aria-hidden="true" />}
-                            </li>
-                        ))
-                    )}
-                </ul>
-            )}
+            {mounted &&
+                layer &&
+                createPortal(
+                    <ul
+                        ref={listRef}
+                        id={listId}
+                        role="listbox"
+                        data-state={state}
+                        className="popover combobox__list"
+                        // Keep focus in the input while clicking an option.
+                        onMouseDown={(event) => event.preventDefault()}
+                    >
+                        {filtered.length === 0 ? (
+                            <li className="combobox__empty">{emptyText}</li>
+                        ) : (
+                            filtered.map((option, index) => (
+                                <li
+                                    key={option.value}
+                                    id={`${id}-opt-${index}`}
+                                    role="option"
+                                    aria-selected={option.value === value}
+                                    aria-disabled={option.disabled || undefined}
+                                    style={{ '--i': index }}
+                                    className={classNames(
+                                        'popover__item',
+                                        'combobox__option',
+                                        index === active && 'combobox__option--active',
+                                        option.disabled && 'combobox__option--disabled',
+                                    )}
+                                    onMouseMove={() => !option.disabled && setActiveIndex(index)}
+                                    onClick={() => choose(option)}
+                                >
+                                    <span>{option.label}</span>
+                                    {option.value === value && (
+                                        <Check size={16} aria-hidden="true" />
+                                    )}
+                                </li>
+                            ))
+                        )}
+                    </ul>,
+                    layer,
+                )}
         </div>
     );
 }

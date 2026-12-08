@@ -62,6 +62,7 @@ function karteRoutes(store) {
                 recordId: record.recordId,
                 conductedOn: record.conductedOn,
                 activityTypes: record.activityTypes,
+                otherActivityName: record.sections?.other?.activityName || null,
                 posterName: canSeeName ? owner.displayName : null,
             });
         }

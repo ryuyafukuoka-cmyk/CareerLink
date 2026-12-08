@@ -1,7 +1,8 @@
 // applications と selection_history のSQLをまとめる（DB設計）。末尾の任意引数 executor にトランザクション接続を渡せる。
 const { query } = require('../db/pool');
-const { STAGE_BY_ID, ACTIVITY_TYPE_BY_ID, RECORD_STATUS_BY_VALUE } = require('../common/constants');
+const { STAGE_BY_ID, RECORD_STATUS_BY_VALUE } = require('../common/constants');
 const { fromDbDate, fromDbDateTime } = require('../common/dateUtil');
+const { loadTypeSummaries } = require('./recordRepository');
 
 const ROUND_SELECT = `
     SELECT ap.application_id AS id, ap.owner_id AS ownerId, ap.company_id AS companyId,
@@ -119,22 +120,15 @@ async function listRecords(applicationId, includeDrafts, executor) {
     );
     if (rows.length === 0) return [];
 
-    const details = await query(
-        `SELECT activity_id AS activityId, activity_type_id AS typeId
-         FROM activity_details WHERE activity_id IN (?)
-         ORDER BY activity_type_id ASC`,
-        [rows.map((r) => r.id)],
+    const byActivity = await loadTypeSummaries(
+        rows.map((r) => r.id),
         executor,
     );
-    const typesByActivity = new Map();
-    for (const { activityId, typeId } of details) {
-        if (!typesByActivity.has(activityId)) typesByActivity.set(activityId, []);
-        typesByActivity.get(activityId).push(ACTIVITY_TYPE_BY_ID[typeId]);
-    }
     return rows.map((r) => ({
         recordId: String(r.id),
         companyName: r.companyName,
-        activityTypes: typesByActivity.get(r.id) ?? [],
+        activityTypes: byActivity.get(r.id)?.activityTypes ?? [],
+        otherActivityName: byActivity.get(r.id)?.otherActivityName ?? null,
         conductedOn: fromDbDate(r.conductedOn),
         updatedAt: fromDbDateTime(r.updatedAt),
         status: RECORD_STATUS_BY_VALUE[r.status],

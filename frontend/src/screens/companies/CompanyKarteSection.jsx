@@ -4,6 +4,7 @@ import { ACTIVITY_TYPE_LABELS, ACTIVITY_TYPE_ORDER } from '@shared/definitions';
 import { getCompanyKarte, listCompanyExamInfo, listCompanyInterviewInfo } from '@/api/karte.js';
 import { listGraduationYears } from '@/api/search.js';
 import Badge from '@/components/Badge/Badge.jsx';
+import ActivityTypeBadges from '../records/ActivityTypeBadges.jsx';
 import EmptyState from '@/components/EmptyState/EmptyState.jsx';
 import ErrorMessage from '@/components/ErrorMessage/ErrorMessage.jsx';
 import FormField from '@/components/FormField/FormField.jsx';
@@ -44,11 +45,11 @@ function RecordsView({ years, onQuickView }) {
                             onClick={() => onQuickView(record.recordId)}
                         />
                         <span className="company-karte__types">
-                            {record.activityTypes.map((type) => (
-                                <Badge key={type} size="sm">
-                                    {ACTIVITY_TYPE_LABELS[type]}
-                                </Badge>
-                            ))}
+                            <ActivityTypeBadges
+                                activityTypes={record.activityTypes}
+                                otherActivityName={record.otherActivityName}
+                                tone="neutral"
+                            />
                         </span>
                         {record.posterName && (
                             <span className="company-karte__meta">投稿者：{record.posterName}</span>

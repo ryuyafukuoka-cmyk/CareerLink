@@ -145,6 +145,7 @@ function searchRoutes(store) {
                 companyId: r.companyId,
                 companyName: store.getCompany(r.companyId).nameOfficial,
                 activityTypes: r.activityTypes,
+                otherActivityName: r.sections?.other?.activityName || null,
                 conductedOn: r.conductedOn,
                 graduationYear: store.getUser(r.ownerUserId).graduationYear,
             }));

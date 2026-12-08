@@ -52,6 +52,7 @@ function recordsRoutes(store) {
         recordId: r.recordId,
         companyName: store.getCompany(r.companyId)?.nameOfficial ?? '',
         activityTypes: r.activityTypes,
+        otherActivityName: r.sections?.other?.activityName || null,
         conductedOn: r.conductedOn ?? null,
         updatedAt: lastEdited(r.recordId),
         status: r.status,

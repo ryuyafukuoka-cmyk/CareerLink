@@ -32,7 +32,7 @@ it('restores a bookmarked filter, labels old rows and sends the API type for eac
         </MemoryRouter>,
     );
     const select = screen.getByRole('combobox', { name: '操作種別' });
-    expect(select).toHaveValue('createApplicationRound');
+    expect(select).toHaveTextContent('応募回の登録');
     const table = within(await screen.findByRole('table'));
     expect(table.getByText('応募回の登録')).toBeInTheDocument();
     expect(listOperationLogs).toHaveBeenLastCalledWith({
@@ -48,7 +48,8 @@ it('restores a bookmarked filter, labels old rows and sends the API type for eac
         ['updateActivityRecord', '活動記録の編集'],
         ['deleteActivityRecord', '活動記録の削除'],
     ]) {
-        await user.selectOptions(select, label);
+        await user.click(select);
+        await user.click(screen.getByRole('option', { name: label }));
         await user.click(screen.getByRole('button', { name: '検索' }));
         expect(await screen.findByRole('cell', { name: label })).toBeInTheDocument();
         expect(listOperationLogs).toHaveBeenLastCalledWith({ operationType: type, page: 1 });
